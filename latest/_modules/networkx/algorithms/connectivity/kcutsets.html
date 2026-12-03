@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 03, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -540,6 +540,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">itemgetter</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">networkx.algorithms.approximation.connectivity</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">local_node_connectivity</span> <span class="k">as</span> <span class="n">approx_local_node_connectivity</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">networkx.algorithms.flow</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">build_residual_network</span><span class="p">,</span>
     <span class="n">edmonds_karp</span><span class="p">,</span>
@@ -610,6 +613,16 @@
 <span class="sd">    node and the target node of the local maximum flow computation to make</span>
 <span class="sd">    sure that we will not find that minimum cut again.</span>
 
+<span class="sd">    Before each of those maximum flow computations a much cheaper call is</span>
+<span class="sd">    made to the shortest path based approximation of local node</span>
+<span class="sd">    connectivity (see</span>
+<span class="sd">    :meth:`networkx.algorithms.approximation.local_node_connectivity`),</span>
+<span class="sd">    following [2]_. Only a pair of nodes whose local node connectivity is</span>
+<span class="sd">    exactly $k$ can yield a cut of cardinality $k$, and the approximation</span>
+<span class="sd">    is a strict lower bound on that connectivity, so a pair for which it</span>
+<span class="sd">    already exceeds $k$ is skipped. This does not change the cuts that are</span>
+<span class="sd">    returned, nor the order in which they are generated.</span>
+
 <span class="sd">    See also</span>
 <span class="sd">    --------</span>
 <span class="sd">    node_connectivity</span>
@@ -621,6 +634,12 @@
 <span class="sd">    .. [1]  Kanevsky, A. (1993). Finding all minimum-size separating vertex</span>
 <span class="sd">            sets in a graph. Networks 23(6), 533--541.</span>
 <span class="sd">            http://onlinelibrary.wiley.com/doi/10.1002/net.3230230604/abstract</span>
+
+<span class="sd">    .. [2]  Robert S. Sinkovits. Fast and Accurate Determination of Graph Node</span>
+<span class="sd">            Connectivity Leveraging Approximate Methods. Computational Science</span>
+<span class="sd">            - ICCS 2021, Lecture Notes in Computer Science, Volume 12742,</span>
+<span class="sd">            Springer, 2021.</span>
+<span class="sd">            https://doi.org/10.1007/978-3-030-77961-0_41</span>
 
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">nx</span><span class="o">.</span><span class="n">is_connected</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
@@ -673,6 +692,20 @@
         <span class="c1"># non adjacent nodes in G</span>
         <span class="n">non_adjacent</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="n">x</span><span class="p">}</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">G</span><span class="p">[</span><span class="n">x</span><span class="p">])</span>
         <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">non_adjacent</span><span class="p">:</span>
+            <span class="c1"># Only a pair whose local node connectivity is exactly k can</span>
+            <span class="c1"># contribute a cut of cardinality k. The shortest path based</span>
+            <span class="c1"># approximation is a strict lower bound on that connectivity,</span>
+            <span class="c1"># so a value above k proves this pair cannot, and the maximum</span>
+            <span class="c1"># flow below is a waste. Skipping the pair is not merely safe</span>
+            <span class="c1"># but invisible: everything the loop does past this point,</span>
+            <span class="c1"># including the bookkeeping edge added to H and R, happens</span>
+            <span class="c1"># only when the flow value equals k. A pair with a node of degree</span>
+            <span class="c1"># k is at most k-connected, so the approximation cannot exceed k.</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">min</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">[</span><span class="n">v</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">k</span>
+                <span class="ow">and</span> <span class="n">approx_local_node_connectivity</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">k</span>
+            <span class="p">):</span>
+                <span class="k">continue</span>
             <span class="c1"># step 4: compute maximum flow in an Even-Tarjan reduction H of G</span>
             <span class="c1"># and step 5: build the associated residual network R</span>
             <span class="c1"># After adding edges in previous iterations, there may be</span>
