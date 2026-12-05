@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 04, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 05, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -583,7 +583,7 @@
 <div class="viewcode-block" id="prefix_tree">
 <a class="viewcode-back" href="../../../reference/generated/networkx.generators.trees.prefix_tree.html#networkx.generators.trees.prefix_tree">[docs]</a>
 <span class="nd">@nx</span><span class="o">.</span><span class="n">_dispatchable</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">returns_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">prefix_tree</span><span class="p">(</span><span class="n">paths</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">prefix_tree</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">attr_name</span><span class="o">=</span><span class="s2">"source"</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Creates a directed prefix tree from a list of paths.</span>
 
 <span class="sd">    Usually the paths are described as strings or lists of integers.</span>
@@ -600,19 +600,20 @@
 <span class="sd">    with the one element sequence of the parent, and so on.</span>
 
 <span class="sd">    Note that this implementation uses integer nodes with an attribute.</span>
-<span class="sd">    Each node has an attribute "source" whose value is the original element</span>
+<span class="sd">    Each node has an attribute `attr_name` whose value is the original element</span>
 <span class="sd">    of the path to which this node corresponds. For example, suppose `paths`</span>
 <span class="sd">    consists of one path: "can". Then the nodes `[1, 2, 3]` which represent</span>
-<span class="sd">    this path have "source" values "c", "a" and "n".</span>
+<span class="sd">    this path have values "c", "a" and "n" stored in the node attribute given</span>
+<span class="sd">    by `attr_name`.</span>
 
 <span class="sd">    All the descendants of a node have a common prefix in the sequence/path</span>
 <span class="sd">    associated with that node. From the returned tree, the prefix for each</span>
 <span class="sd">    node can be constructed by traversing the tree up to the root and</span>
-<span class="sd">    accumulating the "source" values along the way.</span>
+<span class="sd">    accumulating the `attr_name` values along the way.</span>
 
-<span class="sd">    The root node is always `0` and has "source" attribute `None`.</span>
+<span class="sd">    The root node is always `0` and has `attr_name` attribute `None`.</span>
 <span class="sd">    The root is the only node with in-degree zero.</span>
-<span class="sd">    The nil node is always `-1` and has "source" attribute `"NIL"`.</span>
+<span class="sd">    The nil node is always `-1` and has `attr_name` attribute `"NIL"`.</span>
 <span class="sd">    The nil node is the only node with out-degree zero.</span>
 
 
@@ -624,7 +625,13 @@
 <span class="sd">        nodes of the prefix tree. One leaf of the tree is associated</span>
 <span class="sd">        with each path. (Identical paths are associated with the same</span>
 <span class="sd">        leaf of the tree.)</span>
-
+<span class="sd">    attr_name : str or None, optional (default="source")</span>
+<span class="sd">        Name of the node attribute on which the original data will be stored.</span>
+<span class="sd">        So the original value can be obtained by ``G.nodes[n][attr_name]``.</span>
+<span class="sd">        By default, `attr_name` is ``"source"``, so use ``G.nodes[n]["source"]``.</span>
+<span class="sd">        If ``attr_name=None`` then no data will be stored on the nodes of the tree.</span>
+<span class="sd">        The original `paths` cannot be reconstructed without these values,</span>
+<span class="sd">        but it may save memory if all you need is the topology of the prefix tree.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -639,11 +646,9 @@
 <span class="sd">        arborescence but a directed acyclic graph; removing the nil node</span>
 <span class="sd">        makes it an arborescence.)</span>
 
-
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    The prefix tree is also known as a *trie*.</span>
-
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -690,10 +695,10 @@
 
     <span class="c1"># Initialize the prefix tree with a root node and a nil node.</span>
     <span class="n">tree</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">tree</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="n">NIL</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
-    <span class="n">tree</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">NIL</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"NIL"</span><span class="p">)</span>
+    <span class="n">root</span><span class="p">,</span> <span class="n">root_data</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">{</span><span class="n">attr_name</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span> <span class="k">if</span> <span class="n">attr_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="n">tree</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="o">**</span><span class="n">root_data</span><span class="p">)</span>
+    <span class="n">NIL</span><span class="p">,</span> <span class="n">nil_data</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="n">attr_name</span><span class="p">:</span> <span class="s2">"NIL"</span><span class="p">}</span> <span class="k">if</span> <span class="n">attr_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="n">tree</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">NIL</span><span class="p">,</span> <span class="o">**</span><span class="n">nil_data</span><span class="p">)</span>
     <span class="n">children</span> <span class="o">=</span> <span class="n">get_children</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">paths</span><span class="p">)</span>
     <span class="n">stack</span> <span class="o">=</span> <span class="p">[(</span><span class="n">root</span><span class="p">,</span> <span class="nb">iter</span><span class="p">(</span><span class="n">children</span><span class="o">.</span><span class="n">items</span><span class="p">()))]</span>
     <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
@@ -706,8 +711,10 @@
             <span class="k">continue</span>
         <span class="c1"># We relabel each child with an unused name.</span>
         <span class="n">new_name</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="c1"># The "source" node attribute stores the original node name.</span>
-        <span class="n">tree</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">new_name</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">child</span><span class="p">)</span>
+        <span class="c1"># The node attribute given by `attr_name` stores the original node name.</span>
+        <span class="c1"># If `attr_name` is None, the value is not stored on the graph</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="n">attr_name</span><span class="p">:</span> <span class="n">child</span><span class="p">}</span> <span class="k">if</span> <span class="n">attr_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="n">tree</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">new_name</span><span class="p">,</span> <span class="o">**</span><span class="n">data</span><span class="p">)</span>
         <span class="n">tree</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">new_name</span><span class="p">)</span>
         <span class="n">children</span> <span class="o">=</span> <span class="n">get_children</span><span class="p">(</span><span class="n">new_name</span><span class="p">,</span> <span class="n">remaining_paths</span><span class="p">)</span>
         <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">new_name</span><span class="p">,</span> <span class="nb">iter</span><span class="p">(</span><span class="n">children</span><span class="o">.</span><span class="n">items</span><span class="p">())))</span>
