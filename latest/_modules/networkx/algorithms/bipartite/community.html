@@ -25,8 +25,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/plot_directive.css" />
@@ -38,10 +38,10 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../../../_static/documentation_options.js?v=ac6a4dc1"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -51,7 +51,7 @@
     <script data-domain="networkx.org" defer="defer" src="https://views.scientific-python.org/js/script.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/networkx/algorithms/bipartite/community';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://networkx.org/documentation/latest/_static/version_switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -534,12 +534,14 @@
   <h1>Source code for networkx.algorithms.bipartite.community</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Community detection and quality functions for bipartite graphs."""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">networkx.algorithms.community.community_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_partition</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">networkx.algorithms.community.quality</span><span class="w"> </span><span class="kn">import</span> <span class="n">NotAPartition</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">networkx.utils.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">not_implemented_for</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">networkx.utils.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">not_implemented_for</span><span class="p">,</span> <span class="n">py_random_state</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"modularity"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"modularity"</span><span class="p">,</span> <span class="s2">"lpawb_plus_communities"</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="modularity">
@@ -782,6 +784,376 @@
     <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">E_cross</span> <span class="o">/</span> <span class="n">m</span> <span class="o">-</span> <span class="n">resolution</span> <span class="o">*</span> <span class="p">(</span><span class="n">k_a</span> <span class="o">*</span> <span class="n">d_b</span> <span class="o">+</span> <span class="n">k_b</span> <span class="o">*</span> <span class="n">d_a</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span><span class="o">**</span><span class="mi">2</span>
+
+
+<div class="viewcode-block" id="lpawb_plus_communities">
+<a class="viewcode-back" href="../../../../reference/algorithms/generated/networkx.algorithms.bipartite.community.lpawb_plus_communities.html#networkx.algorithms.bipartite.community.lpawb_plus_communities">[docs]</a>
+<span class="nd">@not_implemented_for</span><span class="p">(</span><span class="s2">"directed"</span><span class="p">)</span>
+<span class="nd">@py_random_state</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">)</span>
+<span class="nd">@nx</span><span class="o">.</span><span class="n">_dispatchable</span><span class="p">(</span><span class="n">edge_attrs</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">lpawb_plus_communities</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">nodes</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Find communities in a bipartite graph using LPAwb+.</span>
+
+<span class="sd">    The Label Propagation Algorithm for weighted bipartite networks</span>
+<span class="sd">    (LPAwb+) from Beckett, 2016 [1]_ is a two-stage algorithm that maximizes</span>
+<span class="sd">    Barber's weighted bipartite modularity $Q_B$ [2]_:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        Q_B = \sum_{c} \left[\frac{L_c}{m} - \frac{k_c d_c}{m^2}\right]</span>
+
+<span class="sd">    where $m$ is the total (weighted) number of edges, $L_c$ is the</span>
+<span class="sd">    (weighted) internal edge count of community $c$, and $k_c$, $d_c$</span>
+<span class="sd">    are the degree sums of the two bipartite sets within $c$. See</span>
+<span class="sd">    :func:`modularity` for details.</span>
+
+<span class="sd">    The algorithm proceeds as follows. Each node starts in its own</span>
+<span class="sd">    community.</span>
+
+<span class="sd">    **Stage 1 (label propagation):** blue-side and red-side labels are</span>
+<span class="sd">    alternately updated in random order; each node picks the community</span>
+<span class="sd">    label that maximizes its local contribution to $Q_B$ using the</span>
+<span class="sd">    update rule of Beckett Eq. 2.5. For a red node $x$ the best label</span>
+<span class="sd">    $g$ is</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        g_x^\text{new} = \operatorname*{argmax}_g</span>
+<span class="sd">            \left( N_{xg} - \frac{y_x Z_g}{M} \right)</span>
+
+<span class="sd">    where $N_{xg}$ is the sum of edge weights from $x$ to blue nodes</span>
+<span class="sd">    with label $g$, $y_x$ is the strength of $x$, $Z_g$ is the total</span>
+<span class="sd">    strength of blue nodes with label $g$, and $M$ is the total edge</span>
+<span class="sd">    weight. Blue nodes use the symmetric rule. Ties (including ties</span>
+<span class="sd">    with the node's current label) are broken in favor of keeping the</span>
+<span class="sd">    current label, which guarantees monotonic improvement. Stage 1</span>
+<span class="sd">    repeats until no label changes.</span>
+
+<span class="sd">    **Stage 2 (agglomeration):** each existing module looks for its</span>
+<span class="sd">    "best partner" --- the other module whose merger gives the largest</span>
+<span class="sd">    positive increase in $Q_B$. If a pair of modules is mutually each</span>
+<span class="sd">    other's best partner and merging them strictly increases $Q_B$,</span>
+<span class="sd">    they are merged. Stage 1 is then re-run on the coarsened partition.</span>
+<span class="sd">    The outer loop repeats until no improving merge is found.</span>
+
+<span class="sd">    The merge delta for two modules $A$ and $B$ is</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        \Delta Q_B = \frac{e_{AB}}{m}</span>
+<span class="sd">            - \frac{k_A d_B + k_B d_A}{m^2}</span>
+
+<span class="sd">    where $e_{AB}$ is the (weighted) number of edges between nodes</span>
+<span class="sd">    labeled $A$ and nodes labeled $B$, and $k_\cdot$, $d_\cdot$ are</span>
+<span class="sd">    per-module red/blue degree sums.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    G : NetworkX Graph</span>
+<span class="sd">        An undirected bipartite graph. May be weighted.</span>
+
+<span class="sd">    nodes : iterable of nodes</span>
+<span class="sd">        An iterable with all nodes in **one** bipartite node set. The</span>
+<span class="sd">        other set is inferred as ``set(G) - set(nodes)``. Following the</span>
+<span class="sd">        bipartite subpackage convention, the caller is responsible for</span>
+<span class="sd">        providing a valid bipartite graph and a valid node set.</span>
+
+<span class="sd">    weight : string or None, optional (default="weight")</span>
+<span class="sd">        Edge attribute holding the numerical weight. If ``None`` or the</span>
+<span class="sd">        attribute is missing, every edge is treated as having weight 1.</span>
+
+<span class="sd">    seed : integer, random_state, or None (default)</span>
+<span class="sd">        Indicator of random number generation state.</span>
+<span class="sd">        See :ref:`Randomness&lt;randomness&gt;`. LPAwb+ is stochastic: stage 1</span>
+<span class="sd">        visits each side's nodes in a random order and breaks ties among</span>
+<span class="sd">        equally-good labels uniformly at random. Run with multiple seeds</span>
+<span class="sd">        and keep the best :func:`modularity` value for small networks.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    communities : list of sets</span>
+<span class="sd">        A list of sets of nodes, one per community, sorted by size</span>
+<span class="sd">        (largest first). Communities may contain nodes from both</span>
+<span class="sd">        bipartite sets.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    NetworkXNotImplemented</span>
+<span class="sd">        If `G` is directed.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Per the paper, the smaller of the two bipartite sets is treated as</span>
+<span class="sd">    the "red" side internally for computational efficiency; this does</span>
+<span class="sd">    not affect the returned communities, which are unordered node</span>
+<span class="sd">    sets.</span>
+
+<span class="sd">    LPAwb+ is local and heuristic: it converges to a local optimum of</span>
+<span class="sd">    $Q_B$ and is not guaranteed to find the global maximum. Running</span>
+<span class="sd">    with several seeds and keeping the best-scoring partition is the</span>
+<span class="sd">    standard practice.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    modularity</span>
+
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+<span class="sd">    .. [1] Beckett, S. J. (2016). "Improved community detection in</span>
+<span class="sd">       weighted bipartite networks." Royal Society open science, 3(1),</span>
+<span class="sd">       140536. https://doi.org/10.1098/rsos.140536</span>
+<span class="sd">    .. [2] Barber, M. J. (2007). "Modularity and community detection in</span>
+<span class="sd">       bipartite networks." Physical Review E, 76(6), 066102.</span>
+<span class="sd">    """</span>
+    <span class="n">red</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+    <span class="n">blue</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">-</span> <span class="n">red</span>
+
+    <span class="c1"># Per paper, treat the smaller side as "red" internally.</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">red</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">blue</span><span class="p">):</span>
+        <span class="n">red</span><span class="p">,</span> <span class="n">blue</span> <span class="o">=</span> <span class="n">blue</span><span class="p">,</span> <span class="n">red</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">red</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">blue</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[{</span><span class="n">n</span><span class="p">}</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">G</span><span class="p">]</span>
+
+    <span class="n">strength</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="n">weight</span><span class="p">))</span>
+    <span class="c1"># Total edge weight = sum of red-side strengths (each bipartite</span>
+    <span class="c1"># edge has exactly one red endpoint).</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">strength</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">red</span><span class="p">)</span>
+
+    <span class="c1"># This also covers graphs without edges: all strengths are zero.</span>
+    <span class="k">if</span> <span class="n">M</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[{</span><span class="n">n</span><span class="p">}</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">G</span><span class="p">]</span>
+
+    <span class="c1"># Bookkeeping objects, all mutated in place during stages 1 and 2:</span>
+    <span class="c1">#</span>
+    <span class="c1">#   labels[node]                  : integer community label of `node`.</span>
+    <span class="c1">#   members[label]                : set of nodes carrying `label`.</span>
+    <span class="c1">#   label_strength_red[label]     : sum of red strengths in community.</span>
+    <span class="c1">#   label_strength_blue[label]    : sum of blue strengths in community.</span>
+    <span class="c1">#   inter[(label_a, label_b)]     : total edge weight between two communities.</span>
+    <span class="c1">#</span>
+    <span class="c1"># ``members``, ``label_strength_red``, and ``label_strength_blue`` share</span>
+    <span class="c1"># their key set: a community label is added to or removed from all three</span>
+    <span class="c1"># together. ``inter`` stays sparse: a key exists only when the two</span>
+    <span class="c1"># communities currently share at least one cross edge, so stage 2</span>
+    <span class="c1"># enumerates O(|inter|) candidate pairs instead of O(M^2).</span>
+
+    <span class="c1"># Start with every node in its own community.</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">G</span><span class="p">)}</span>
+    <span class="n">label_strength_red</span> <span class="o">=</span> <span class="p">{</span><span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span> <span class="n">strength</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">red</span><span class="p">}</span>
+    <span class="n">label_strength_red</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">blue</span><span class="p">})</span>
+    <span class="n">label_strength_blue</span> <span class="o">=</span> <span class="p">{</span><span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span> <span class="n">strength</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">blue</span><span class="p">}</span>
+    <span class="n">label_strength_blue</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">red</span><span class="p">})</span>
+    <span class="n">members</span> <span class="o">=</span> <span class="p">{</span><span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span> <span class="p">{</span><span class="n">v</span><span class="p">}</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">G</span><span class="p">}</span>
+
+    <span class="c1"># ``inter`` is rebuilt from scratch only here; while the algorithm is</span>
+    <span class="c1"># running it is updated incrementally by ``_apply_label_change`` (stage 1)</span>
+    <span class="c1"># and the merge step of ``_stage2``.</span>
+    <span class="n">inter</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">wt</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">weight</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">label_u</span><span class="p">,</span> <span class="n">label_v</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="n">u</span><span class="p">],</span> <span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">label_u</span> <span class="o">!=</span> <span class="n">label_v</span><span class="p">:</span>
+            <span class="n">inter</span><span class="p">[(</span><span class="n">label_u</span><span class="p">,</span> <span class="n">label_v</span><span class="p">)</span> <span class="k">if</span> <span class="n">label_u</span> <span class="o">&lt;</span> <span class="n">label_v</span> <span class="k">else</span> <span class="p">(</span><span class="n">label_v</span><span class="p">,</span> <span class="n">label_u</span><span class="p">)]</span> <span class="o">+=</span> <span class="n">wt</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_best_label</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">opposite_strength</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the community label maximizing x's Eq. 2.5 score.</span>
+
+<span class="sd">        ``x`` is a node; ``current``, ``best``, and ``g`` are all</span>
+<span class="sd">        community labels (using the paper's notation). Ties including</span>
+<span class="sd">        x's current label keep the current label.</span>
+<span class="sd">        """</span>
+        <span class="n">y_x</span> <span class="o">=</span> <span class="n">strength</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
+        <span class="n">neighbor_weight</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">edge_data</span> <span class="ow">in</span> <span class="n">G</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">neighbor_weight</span><span class="p">[</span><span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]]</span> <span class="o">+=</span> <span class="n">edge_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">weight</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">current</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
+        <span class="n">current_score</span> <span class="o">=</span> <span class="n">neighbor_weight</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span>
+            <span class="n">y_x</span> <span class="o">*</span> <span class="n">opposite_strength</span><span class="p">[</span><span class="n">current</span><span class="p">]</span> <span class="o">/</span> <span class="n">M</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Find the best label. The current label wins ties. Ties among</span>
+        <span class="c1"># non-current labels are broken uniformly at random via reservoir</span>
+        <span class="c1"># replacement (probability 1/k for the k-th tied candidate seen).</span>
+        <span class="n">best_score</span> <span class="o">=</span> <span class="n">current_score</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">current</span>
+        <span class="n">ties</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">n_xg</span> <span class="ow">in</span> <span class="n">neighbor_weight</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">g</span> <span class="o">==</span> <span class="n">current</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="n">n_xg</span> <span class="o">-</span> <span class="n">y_x</span> <span class="o">*</span> <span class="n">opposite_strength</span><span class="p">[</span><span class="n">g</span><span class="p">]</span> <span class="o">/</span> <span class="n">M</span>
+            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">best_score</span><span class="p">:</span>
+                <span class="n">best_score</span> <span class="o">=</span> <span class="n">score</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">g</span>
+                <span class="n">ties</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="k">elif</span> <span class="n">score</span> <span class="o">==</span> <span class="n">best_score</span> <span class="ow">and</span> <span class="n">ties</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">ties</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">seed</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">ties</span><span class="p">:</span>
+                    <span class="n">best</span> <span class="o">=</span> <span class="n">g</span>
+        <span class="k">return</span> <span class="n">best</span>
+
+    <span class="c1"># Paper convention: update blue, then red, repeat until stable.</span>
+    <span class="c1"># Each side carries its own dirty set. A node is "dirty" when one of</span>
+    <span class="c1"># its neighbors (or its own community's strength tables) changed</span>
+    <span class="c1"># since its last visit, so its best label may now be different.</span>
+    <span class="c1">#</span>
+    <span class="c1"># This propagation is a heuristic: only direct neighbors of a moved</span>
+    <span class="c1"># node are dirtied, so a node whose best label shifts purely because</span>
+    <span class="c1"># the strength of a non-neighboring label changed may be missed and</span>
+    <span class="c1"># stay at a stale label. The algorithm still converges to a local</span>
+    <span class="c1"># optimum; it just isn't necessarily the same one a full-sweep</span>
+    <span class="c1"># variant would find. Empirically, deviation is well below typical</span>
+    <span class="c1"># seed-to-seed Q_B variance, we include it because it provides a ~50x</span>
+    <span class="c1"># speedup.</span>
+    <span class="n">dirty_blue</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">blue</span><span class="p">)</span>
+    <span class="n">dirty_red</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">red</span><span class="p">)</span>
+    <span class="n">sides</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="c1"># (self_table, opposite_strength, self_dirty, other_dirty)</span>
+        <span class="p">(</span><span class="n">label_strength_blue</span><span class="p">,</span> <span class="n">label_strength_red</span><span class="p">,</span> <span class="n">dirty_blue</span><span class="p">,</span> <span class="n">dirty_red</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">label_strength_red</span><span class="p">,</span> <span class="n">label_strength_blue</span><span class="p">,</span> <span class="n">dirty_red</span><span class="p">,</span> <span class="n">dirty_blue</span><span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_apply_label_change</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">old_label</span><span class="p">,</span> <span class="n">new_label</span><span class="p">,</span> <span class="n">self_table</span><span class="p">,</span> <span class="n">other_dirty</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Bookkeeping for a single ``labels[x]: old_label -&gt; new_label`` transition.</span>
+
+<span class="sd">        ``x`` is a node; ``old_label`` and ``new_label`` are community</span>
+<span class="sd">        labels. Walks ``x``'s edges exactly once to update ``inter`` and</span>
+<span class="sd">        mark the affected opposite-side neighbors dirty.</span>
+<span class="sd">        """</span>
+        <span class="n">node_strength</span> <span class="o">=</span> <span class="n">strength</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
+        <span class="n">self_table</span><span class="p">[</span><span class="n">old_label</span><span class="p">]</span> <span class="o">-=</span> <span class="n">node_strength</span>
+        <span class="n">self_table</span><span class="p">[</span><span class="n">new_label</span><span class="p">]</span> <span class="o">+=</span> <span class="n">node_strength</span>
+        <span class="n">labels</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="n">new_label</span>
+        <span class="n">members</span><span class="p">[</span><span class="n">old_label</span><span class="p">]</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">members</span><span class="p">[</span><span class="n">old_label</span><span class="p">]:</span>
+            <span class="c1"># Community empty: drop it from every bookkeeping dict</span>
+            <span class="k">del</span> <span class="n">members</span><span class="p">[</span><span class="n">old_label</span><span class="p">]</span>
+            <span class="k">del</span> <span class="n">label_strength_red</span><span class="p">[</span><span class="n">old_label</span><span class="p">]</span>
+            <span class="k">del</span> <span class="n">label_strength_blue</span><span class="p">[</span><span class="n">old_label</span><span class="p">]</span>
+        <span class="n">members</span><span class="p">[</span><span class="n">new_label</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">edge_data</span> <span class="ow">in</span> <span class="n">G</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">wt</span> <span class="o">=</span> <span class="n">edge_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">weight</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">neighbor_label</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">old_label</span> <span class="o">!=</span> <span class="n">neighbor_label</span><span class="p">:</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">old_label</span><span class="p">,</span> <span class="n">neighbor_label</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">old_label</span> <span class="o">&lt;</span> <span class="n">neighbor_label</span>
+                    <span class="k">else</span> <span class="p">(</span><span class="n">neighbor_label</span><span class="p">,</span> <span class="n">old_label</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="n">inter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">-=</span> <span class="n">wt</span>
+                <span class="k">if</span> <span class="n">inter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">del</span> <span class="n">inter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">new_label</span> <span class="o">!=</span> <span class="n">neighbor_label</span><span class="p">:</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">new_label</span><span class="p">,</span> <span class="n">neighbor_label</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">new_label</span> <span class="o">&lt;</span> <span class="n">neighbor_label</span>
+                    <span class="k">else</span> <span class="p">(</span><span class="n">neighbor_label</span><span class="p">,</span> <span class="n">new_label</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="n">inter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">+=</span> <span class="n">wt</span>
+            <span class="n">other_dirty</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stage1</span><span class="p">():</span>
+        <span class="k">while</span> <span class="n">dirty_blue</span> <span class="ow">or</span> <span class="n">dirty_red</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">self_table</span><span class="p">,</span> <span class="n">opposite_strength</span><span class="p">,</span> <span class="n">self_dirty</span><span class="p">,</span> <span class="n">other_dirty</span> <span class="ow">in</span> <span class="n">sides</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">self_dirty</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">todo</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">self_dirty</span><span class="p">)</span>
+                <span class="n">self_dirty</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+                <span class="n">seed</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">todo</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">todo</span><span class="p">:</span>
+                    <span class="n">old_label</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
+                    <span class="n">new_label</span> <span class="o">=</span> <span class="n">_best_label</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">opposite_strength</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">new_label</span> <span class="o">!=</span> <span class="n">old_label</span><span class="p">:</span>
+                        <span class="n">_apply_label_change</span><span class="p">(</span>
+                            <span class="n">x</span><span class="p">,</span> <span class="n">old_label</span><span class="p">,</span> <span class="n">new_label</span><span class="p">,</span> <span class="n">self_table</span><span class="p">,</span> <span class="n">other_dirty</span>
+                        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_merge_strength</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">keep_label</span><span class="p">,</span> <span class="n">drop_label</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Move ``drop_label``'s strength into ``keep_label`` and drop it.</span>
+
+<span class="sd">        Both arguments are community labels; ``table`` is one of the two</span>
+<span class="sd">        ``label_strength_*`` dicts.</span>
+<span class="sd">        """</span>
+        <span class="n">table</span><span class="p">[</span><span class="n">keep_label</span><span class="p">]</span> <span class="o">+=</span> <span class="n">table</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">drop_label</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stage2</span><span class="p">():</span>
+<span class="w">        </span><span class="sd">"""Perform one mutual-best merge with positive ΔQ. Return True if merged.</span>
+
+<span class="sd">        Modules with no inter-module edge cannot have a beneficial merge:</span>
+<span class="sd">        ΔQ_B = e_AB/M - (k_A·d_B + k_B·d_A)/M², and the cross term is</span>
+<span class="sd">        always non-negative, so e_AB == 0 forces ΔQ_B ≤ 0. We therefore</span>
+<span class="sd">        enumerate only the (label_a, label_b) pairs in ``inter`` -- at</span>
+<span class="sd">        most O(E) and typically far less than O(M²).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">inter</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="c1"># For each community label, record its best merge partner (the</span>
+        <span class="c1"># label whose merger gives the largest ΔQ_B) by scanning every</span>
+        <span class="c1"># cross-edge pair once.</span>
+        <span class="n">best_partner</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">label_a</span><span class="p">,</span> <span class="n">label_b</span><span class="p">),</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">inter</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">cross</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">label_strength_red</span><span class="p">[</span><span class="n">label_a</span><span class="p">]</span> <span class="o">*</span> <span class="n">label_strength_blue</span><span class="p">[</span><span class="n">label_b</span><span class="p">]</span>
+                <span class="o">+</span> <span class="n">label_strength_red</span><span class="p">[</span><span class="n">label_b</span><span class="p">]</span> <span class="o">*</span> <span class="n">label_strength_blue</span><span class="p">[</span><span class="n">label_a</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="n">delta</span> <span class="o">=</span> <span class="n">e</span> <span class="o">/</span> <span class="n">M</span> <span class="o">-</span> <span class="n">cross</span> <span class="o">/</span> <span class="p">(</span><span class="n">M</span> <span class="o">*</span> <span class="n">M</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">label_a</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">best_partner</span> <span class="ow">or</span> <span class="n">delta</span> <span class="o">&gt;</span> <span class="n">best_partner</span><span class="p">[</span><span class="n">label_a</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">best_partner</span><span class="p">[</span><span class="n">label_a</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">label_b</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">label_b</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">best_partner</span> <span class="ow">or</span> <span class="n">delta</span> <span class="o">&gt;</span> <span class="n">best_partner</span><span class="p">[</span><span class="n">label_b</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">best_partner</span><span class="p">[</span><span class="n">label_b</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">label_a</span><span class="p">)</span>
+
+        <span class="c1"># Find a mutually-best pair with positive ΔQ_B. The first such</span>
+        <span class="c1"># pair (in sorted-label order, for determinism) is merged:</span>
+        <span class="c1"># ``drop_label`` is absorbed into ``keep_label``.</span>
+        <span class="k">for</span> <span class="n">keep_label</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">best_partner</span><span class="p">):</span>
+            <span class="n">best_delta</span><span class="p">,</span> <span class="n">drop_label</span> <span class="o">=</span> <span class="n">best_partner</span><span class="p">[</span><span class="n">keep_label</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">best_delta</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">best_partner</span><span class="p">[</span><span class="n">drop_label</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">keep_label</span><span class="p">:</span>
+                <span class="c1"># Use the reverse index to relabel the absorbed</span>
+                <span class="c1"># community in O(|community|) instead of scanning all</span>
+                <span class="c1"># labels.</span>
+                <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">members</span><span class="p">[</span><span class="n">drop_label</span><span class="p">]:</span>
+                    <span class="n">labels</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">keep_label</span>
+                    <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">red</span><span class="p">:</span>
+                        <span class="n">dirty_red</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                        <span class="n">dirty_blue</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">G</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">dirty_blue</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                        <span class="n">dirty_red</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">G</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
+                <span class="n">members</span><span class="p">[</span><span class="n">keep_label</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">members</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">drop_label</span><span class="p">))</span>
+                <span class="n">_merge_strength</span><span class="p">(</span><span class="n">label_strength_red</span><span class="p">,</span> <span class="n">keep_label</span><span class="p">,</span> <span class="n">drop_label</span><span class="p">)</span>
+                <span class="n">_merge_strength</span><span class="p">(</span><span class="n">label_strength_blue</span><span class="p">,</span> <span class="n">keep_label</span><span class="p">,</span> <span class="n">drop_label</span><span class="p">)</span>
+
+                <span class="c1"># Patch ``inter``: the (keep_label, drop_label) edges</span>
+                <span class="c1"># are now intra-community; every other drop_label</span>
+                <span class="c1"># cross-edge becomes a keep_label cross-edge.</span>
+                <span class="k">del</span> <span class="n">inter</span><span class="p">[</span>
+                    <span class="p">(</span><span class="n">keep_label</span><span class="p">,</span> <span class="n">drop_label</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">keep_label</span> <span class="o">&lt;</span> <span class="n">drop_label</span>
+                    <span class="k">else</span> <span class="p">(</span><span class="n">drop_label</span><span class="p">,</span> <span class="n">keep_label</span><span class="p">)</span>
+                <span class="p">]</span>
+                <span class="n">drop_edges</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">inter</span> <span class="k">if</span> <span class="n">drop_label</span> <span class="ow">in</span> <span class="n">k</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">drop_edges</span><span class="p">:</span>
+                    <span class="n">other_label</span> <span class="o">=</span> <span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">drop_label</span> <span class="k">else</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">cross_weight</span> <span class="o">=</span> <span class="n">inter</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+                    <span class="n">new_key</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="p">(</span><span class="n">keep_label</span><span class="p">,</span> <span class="n">other_label</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">keep_label</span> <span class="o">&lt;</span> <span class="n">other_label</span>
+                        <span class="k">else</span> <span class="p">(</span><span class="n">other_label</span><span class="p">,</span> <span class="n">keep_label</span><span class="p">)</span>
+                    <span class="p">)</span>
+                    <span class="n">inter</span><span class="p">[</span><span class="n">new_key</span><span class="p">]</span> <span class="o">+=</span> <span class="n">cross_weight</span>
+                <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="n">_stage1</span><span class="p">()</span>
+    <span class="k">while</span> <span class="n">_stage2</span><span class="p">():</span>
+        <span class="n">_stage1</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">members</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
 </pre></div>
 
                 </article>
@@ -805,8 +1177,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -839,7 +1211,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
