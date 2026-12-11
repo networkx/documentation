@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 08, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 11, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -957,6 +957,7 @@
 
 <span class="sd">    partition : pair of node sets</span>
 <span class="sd">        A partitioning of the nodes that defines a minimum cut.</span>
+<span class="sd">        The first set contains the source and the second set the sink.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1009,9 +1010,14 @@
 
 <span class="sd">    Specific algorithms may store extra data in :samp:`R`.</span>
 
-<span class="sd">    The function should support an optional boolean parameter value_only. When</span>
-<span class="sd">    True, it can optionally terminate the algorithm as soon as the maximum flow</span>
-<span class="sd">    value and the minimum cut can be determined.</span>
+<span class="sd">    The function should support an optional boolean parameter ``value_only``.</span>
+<span class="sd">    When ``True``, it can terminate the algorithm as soon as the maximum</span>
+<span class="sd">    flow value and the minimum cut can be determined. This function always</span>
+<span class="sd">    calls the flow function with ``value_only=True``.</span>
+
+<span class="sd">    The returned partition is determined by reachability to the sink,</span>
+<span class="sd">    not from the source. With a maximum preflow, the "reachable from the source"</span>
+<span class="sd">    set is not in general a minimum cut while the "can reach the sink" set is.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1029,15 +1035,15 @@
 <span class="sd">    minimum cut and the node partition:</span>
 
 <span class="sd">    &gt;&gt;&gt; cut_value, partition = nx.minimum_cut(G, "x", "y")</span>
-<span class="sd">    &gt;&gt;&gt; reachable, non_reachable = partition</span>
+<span class="sd">    &gt;&gt;&gt; source_set, sink_set = partition</span>
 
-<span class="sd">    'partition' here is a tuple with the two sets of nodes that define</span>
-<span class="sd">    the minimum cut. You can compute the cut set of edges that induce</span>
-<span class="sd">    the minimum cut as follows:</span>
+<span class="sd">    The second set is the nodes that can reach the sink in the residual</span>
+<span class="sd">    network; the first set is the rest. You can compute the cut set of</span>
+<span class="sd">    edges that induce the minimum cut as follows:</span>
 
 <span class="sd">    &gt;&gt;&gt; cutset = set()</span>
-<span class="sd">    &gt;&gt;&gt; for u, nbrs in ((n, G[n]) for n in reachable):</span>
-<span class="sd">    ...     cutset.update((u, v) for v in nbrs if v in non_reachable)</span>
+<span class="sd">    &gt;&gt;&gt; for u, nbrs in ((n, G[n]) for n in source_set):</span>
+<span class="sd">    ...     cutset.update((u, v) for v in nbrs if v in sink_set)</span>
 <span class="sd">    &gt;&gt;&gt; print(sorted(cutset))</span>
 <span class="sd">    [('c', 'y'), ('x', 'b')]</span>
 <span class="sd">    &gt;&gt;&gt; cut_value == sum(G.edges[u, v]["capacity"] for (u, v) in cutset)</span>
@@ -1067,22 +1073,23 @@
 
     <span class="n">R</span> <span class="o">=</span> <span class="n">flow_func</span><span class="p">(</span><span class="n">flowG</span><span class="p">,</span> <span class="n">_s</span><span class="p">,</span> <span class="n">_t</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="n">capacity</span><span class="p">,</span> <span class="n">value_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-    <span class="c1"># The nodes that reach _t in the residual network over edges with</span>
-    <span class="c1"># spare capacity (flow &lt; capacity) form one side of the minimum</span>
-    <span class="c1"># cut, the rest the other (see the residual network conventions in</span>
-    <span class="c1"># the Notes): a reverse breadth-first search from _t.</span>
-    <span class="n">non_reachable</span> <span class="o">=</span> <span class="p">{</span><span class="n">_t</span><span class="p">}</span>
+    <span class="c1"># The nodes that can reach _t in the residual network over edges</span>
+    <span class="c1"># with spare capacity (flow &lt; capacity) form the sink side of a</span>
+    <span class="c1"># minimum cut; the complement is the source side. This is a reverse</span>
+    <span class="c1"># breadth-first search from _t (see the residual network conventions</span>
+    <span class="c1"># in the Notes).</span>
+    <span class="n">reachable_to_t</span> <span class="o">=</span> <span class="p">{</span><span class="n">_t</span><span class="p">}</span>
     <span class="n">queue</span> <span class="o">=</span> <span class="p">[</span><span class="n">_t</span><span class="p">]</span>
     <span class="n">R_pred</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">_pred</span>
     <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
         <span class="n">next_layer</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">queue</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">R_pred</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">u</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">non_reachable</span> <span class="ow">and</span> <span class="n">attr</span><span class="p">[</span><span class="s2">"flow"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">attr</span><span class="p">[</span><span class="s2">"capacity"</span><span class="p">]:</span>
-                    <span class="n">non_reachable</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">u</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">reachable_to_t</span> <span class="ow">and</span> <span class="n">attr</span><span class="p">[</span><span class="s2">"flow"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">attr</span><span class="p">[</span><span class="s2">"capacity"</span><span class="p">]:</span>
+                    <span class="n">reachable_to_t</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
                     <span class="n">next_layer</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
         <span class="n">queue</span> <span class="o">=</span> <span class="n">next_layer</span>
-    <span class="n">partition</span> <span class="o">=</span> <span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">flowG</span><span class="p">)</span> <span class="o">-</span> <span class="n">non_reachable</span><span class="p">,</span> <span class="n">non_reachable</span><span class="p">)</span>
+    <span class="n">partition</span> <span class="o">=</span> <span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">flowG</span><span class="p">)</span> <span class="o">-</span> <span class="n">reachable_to_t</span><span class="p">,</span> <span class="n">reachable_to_t</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">graph</span><span class="p">[</span><span class="s2">"flow_value"</span><span class="p">],</span> <span class="n">partition</span><span class="p">)</span></div>
 
 
