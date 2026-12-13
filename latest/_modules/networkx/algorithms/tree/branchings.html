@@ -1209,6 +1209,9 @@
 <span class="sd">    B : (multi)digraph-like</span>
 <span class="sd">        A minimal branching.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">G</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
     <span class="n">max_weight</span> <span class="o">=</span> <span class="o">-</span><span class="n">INF</span>
     <span class="n">min_weight</span> <span class="o">=</span> <span class="n">INF</span>
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">default</span><span class="p">):</span>
@@ -1217,23 +1220,24 @@
         <span class="k">if</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="n">min_weight</span><span class="p">:</span>
             <span class="n">min_weight</span> <span class="o">=</span> <span class="n">w</span>
 
+    <span class="c1"># Transform the weights to invert minimization into maximization, shifting</span>
+    <span class="c1"># so that edge weights remain positive and cannot become negative during</span>
+    <span class="c1"># cycle contractions in maximum_branching.</span>
+    <span class="n">shift</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">max_weight</span> <span class="o">-</span> <span class="n">min_weight</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="c1"># Transform the weights so that the minimum weight is larger than</span>
-        <span class="c1"># the difference between the max and min weights. This is important</span>
-        <span class="c1"># in order to prevent the edge weights from becoming negative during</span>
-        <span class="c1"># computation</span>
-        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">max_weight</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">max_weight</span> <span class="o">-</span> <span class="n">min_weight</span><span class="p">)</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_weight</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">))</span> <span class="o">+</span> <span class="n">shift</span>
     <span class="n">nx</span><span class="o">.</span><span class="n">_clear_cache</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
 
     <span class="n">B</span> <span class="o">=</span> <span class="n">maximum_branching</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">,</span> <span class="n">preserve_attrs</span><span class="p">,</span> <span class="n">partition</span><span class="p">)</span>
 
     <span class="c1"># Reverse the weight transformations</span>
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">max_weight</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">max_weight</span> <span class="o">-</span> <span class="n">min_weight</span><span class="p">)</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">max_weight</span> <span class="o">-</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span>
     <span class="n">nx</span><span class="o">.</span><span class="n">_clear_cache</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">B</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">max_weight</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">max_weight</span> <span class="o">-</span> <span class="n">min_weight</span><span class="p">)</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">max_weight</span> <span class="o">-</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span>
     <span class="n">nx</span><span class="o">.</span><span class="n">_clear_cache</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">B</span></div>
@@ -1246,15 +1250,19 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">maximum_spanning_arborescence</span><span class="p">(</span>
     <span class="n">G</span><span class="p">,</span> <span class="n">attr</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">preserve_attrs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">partition</span><span class="o">=</span><span class="kc">None</span>
 <span class="p">):</span>
-    <span class="c1"># In order to use the same algorithm is the maximum branching, we need to adjust</span>
+    <span class="c1"># In order to use the same algorithm as maximum branching, we need to adjust</span>
     <span class="c1"># the weights of the graph. The branching algorithm can choose to not include an</span>
     <span class="c1"># edge if it doesn't help find a branching, mainly triggered by edges with negative</span>
     <span class="c1"># weights.</span>
     <span class="c1">#</span>
     <span class="c1"># To prevent this from happening while trying to find a spanning arborescence, we</span>
-    <span class="c1"># just have to tweak the edge weights so that they are all positive and cannot</span>
-    <span class="c1"># become negative during the branching algorithm, find the maximum branching and</span>
-    <span class="c1"># then return them to their original values.</span>
+    <span class="c1"># tweak the edge weights so that they are all positive and cannot become negative</span>
+    <span class="c1"># during cycle contractions in the branching algorithm, find the maximum branching,</span>
+    <span class="c1"># and then return the weights to their original values.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_arborescence</span><span class="p">(</span><span class="n">G</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXException</span><span class="p">(</span><span class="s2">"No maximum spanning arborescence in G."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">G</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
     <span class="n">min_weight</span> <span class="o">=</span> <span class="n">INF</span>
     <span class="n">max_weight</span> <span class="o">=</span> <span class="o">-</span><span class="n">INF</span>
@@ -1264,18 +1272,20 @@
         <span class="k">if</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="n">max_weight</span><span class="p">:</span>
             <span class="n">max_weight</span> <span class="o">=</span> <span class="n">w</span>
 
+    <span class="n">shift</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">max_weight</span> <span class="o">-</span> <span class="n">min_weight</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">-</span> <span class="n">min_weight</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">min_weight</span> <span class="o">-</span> <span class="n">max_weight</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">-</span> <span class="n">min_weight</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span>
     <span class="n">nx</span><span class="o">.</span><span class="n">_clear_cache</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
 
     <span class="n">B</span> <span class="o">=</span> <span class="n">maximum_branching</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">,</span> <span class="n">preserve_attrs</span><span class="p">,</span> <span class="n">partition</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">+</span> <span class="n">min_weight</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">min_weight</span> <span class="o">-</span> <span class="n">max_weight</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span> <span class="o">+</span> <span class="n">min_weight</span>
     <span class="n">nx</span><span class="o">.</span><span class="n">_clear_cache</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">B</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">+</span> <span class="n">min_weight</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">min_weight</span> <span class="o">-</span> <span class="n">max_weight</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span> <span class="o">+</span> <span class="n">min_weight</span>
     <span class="n">nx</span><span class="o">.</span><span class="n">_clear_cache</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">is_arborescence</span><span class="p">(</span><span class="n">B</span><span class="p">):</span>
