@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 11, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 13, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -895,6 +895,11 @@
 
 
 
+<span class="c1"># Node attribute asadpour_atsp uses to pass the demands to min_cost_flow. It is</span>
+<span class="c1"># removed from G again before asadpour_atsp returns.</span>
+<span class="n">_ASADPOUR_DEMAND</span> <span class="o">=</span> <span class="s2">"__NETWORKX_TEMPORARY_ASADPOUR_DEMAND__"</span>
+
+
 <div class="viewcode-block" id="asadpour_atsp">
 <a class="viewcode-back" href="../../../../reference/algorithms/generated/networkx.algorithms.approximation.traveling_salesman.asadpour_atsp.html#networkx.algorithms.approximation.traveling_salesman.asadpour_atsp">[docs]</a>
 <span class="nd">@not_implemented_for</span><span class="p">(</span><span class="s2">"undirected"</span><span class="p">)</span>
@@ -953,6 +958,13 @@
 
 <span class="sd">    NetworkXNotImplemented</span>
 <span class="sd">        If `G` is an undirected graph.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The internal min cost flow step needs node demands, which are stored on `G`</span>
+<span class="sd">    under the node attribute ``"__NETWORKX_TEMPORARY_ASADPOUR_DEMAND__"`` and</span>
+<span class="sd">    removed again before this function returns. A node attribute of that name</span>
+<span class="sd">    does not survive the call; no other node or edge data on `G` is touched.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -1038,12 +1050,19 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">t_star</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">weight</span><span class="p">:</span> <span class="n">d</span><span class="p">})</span>
 
-    <span class="c1"># Find the node demands needed to neutralize the flow of t_star in G</span>
+    <span class="c1"># Find the node demands needed to neutralize the flow of t_star in G. The</span>
+    <span class="c1"># demands are only an input to the min cost flow below, so they go under a</span>
+    <span class="c1"># sentinel attribute name which is dropped again afterwards. That leaves the</span>
+    <span class="c1"># input graph unchanged without copying it.</span>
     <span class="n">node_demands</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">t_star</span><span class="o">.</span><span class="n">out_degree</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">-</span> <span class="n">t_star</span><span class="o">.</span><span class="n">in_degree</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t_star</span><span class="p">}</span>
-    <span class="n">nx</span><span class="o">.</span><span class="n">set_node_attributes</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">node_demands</span><span class="p">,</span> <span class="s2">"demand"</span><span class="p">)</span>
+    <span class="n">nx</span><span class="o">.</span><span class="n">set_node_attributes</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">node_demands</span><span class="p">,</span> <span class="n">_ASADPOUR_DEMAND</span><span class="p">)</span>
 
     <span class="c1"># Find the min_cost_flow</span>
-    <span class="n">flow_dict</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">min_cost_flow</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="s2">"demand"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">flow_dict</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">min_cost_flow</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">_ASADPOUR_DEMAND</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">node_demands</span><span class="p">:</span>
+            <span class="k">del</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">_ASADPOUR_DEMAND</span><span class="p">]</span>
 
     <span class="c1"># Build the flow into t_star</span>
     <span class="k">for</span> <span class="n">source</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">flow_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
