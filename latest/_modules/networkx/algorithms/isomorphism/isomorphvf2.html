@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 13, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 14, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -969,6 +969,16 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">subgraph_is_monomorphic</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Returns `True` if a subgraph of ``G1`` is monomorphic to ``G2``.</span>
 
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        For multigraphs, built-in multiedge match helpers such as</span>
+<span class="sd">        :func:`~networkx.algorithms.isomorphism.categorical_multiedge_match`</span>
+<span class="sd">        check equality of all parallel edge attributes between a pair of nodes,</span>
+<span class="sd">        which is intended for isomorphism checks. When testing subgraph</span>
+<span class="sd">        monomorphism where ``G1`` may contain extra parallel edges not in</span>
+<span class="sd">        ``G2``, provide a custom `edge_match` function that checks multiset</span>
+<span class="sd">        containment (e.g., using :class:`collections.Counter`).</span>
+
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        When creating the `GraphMatcher`, the order of the arguments is important.</span>
@@ -986,6 +996,20 @@
 
 <span class="sd">        &gt;&gt;&gt; isomatcher = nx.isomorphism.GraphMatcher(H, G)</span>
 <span class="sd">        &gt;&gt;&gt; isomatcher.subgraph_is_monomorphic()</span>
+<span class="sd">        True</span>
+
+<span class="sd">        For a `MultiGraph` with edge attributes, define a multiset-containment</span>
+<span class="sd">        `edge_match` function using :class:`collections.Counter`:</span>
+
+<span class="sd">        &gt;&gt;&gt; from collections import Counter</span>
+<span class="sd">        &gt;&gt;&gt; MG = nx.MultiGraph([(0, 1, {"color": 0}), (0, 1, {"color": 1})])</span>
+<span class="sd">        &gt;&gt;&gt; MH = nx.MultiGraph([(0, 1, {"color": 0})])</span>
+<span class="sd">        &gt;&gt;&gt; def mono_match(e1, e2):</span>
+<span class="sd">        ...     c1 = Counter(d.get("color", -1) for d in e1.values())</span>
+<span class="sd">        ...     c2 = Counter(d.get("color", -1) for d in e2.values())</span>
+<span class="sd">        ...     return c2 &lt;= c1</span>
+<span class="sd">        &gt;&gt;&gt; mgm = nx.isomorphism.MultiGraphMatcher(MG, MH, edge_match=mono_match)</span>
+<span class="sd">        &gt;&gt;&gt; mgm.subgraph_is_monomorphic()</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>

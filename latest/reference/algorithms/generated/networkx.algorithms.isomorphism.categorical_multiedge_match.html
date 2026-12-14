@@ -72,7 +72,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 13, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 14, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -649,18 +649,19 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="networkx.algorithms.isomorphism.categorical_multiedge_match">
 <span class="sig-name descname"><span class="pre">categorical_multiedge_match</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/networkx/algorithms/isomorphism/matchhelpers.html#categorical_multiedge_match"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#networkx.algorithms.isomorphism.categorical_multiedge_match" title="Link to this definition">#</a></dt>
-<dd><p>Returns a comparison function for a categorical edge attribute.</p>
-<p>The value(s) of the attr(s) must be hashable and comparable via the ==
-operator since they are placed into a set([]) object.  If the sets from
-G1 and G2 are the same, then the constructed function returns True.</p>
+<dd><p>Returns a comparison function for a categorical edge attribute of multigraphs.</p>
+<p>The value(s) of the attr(s) must be hashable and comparable via the <code class="docutils literal notranslate"><span class="pre">==</span></code>
+operator since they are placed into a <code class="docutils literal notranslate"><span class="pre">set</span></code> object. If the sets of edge
+attribute values between a pair of nodes in <code class="docutils literal notranslate"><span class="pre">G1</span></code> and <code class="docutils literal notranslate"><span class="pre">G2</span></code> are equal,
+then the constructed function returns <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>attr</strong><span class="classifier">string | list</span></dt><dd><p>The name of the categorical edge attribute to compare, or a list of categorical
-edge attributes to compare.</p>
+<dt><strong>attr</strong><span class="classifier">string | list</span></dt><dd><p>The name of the categorical edge attribute to compare, or a list of
+categorical edge attributes to compare.</p>
 </dd>
-<dt><strong>default</strong><span class="classifier">value | list</span></dt><dd><p>When <code class="xref py py-obj docutils literal notranslate"><span class="pre">attr</span></code> is a string, the default value for that categorical edge attribute.
-Otherwise, a list of default values for each edge attributes.</p>
+<dt><strong>default</strong><span class="classifier">value | list</span></dt><dd><p>When <code class="xref py py-obj docutils literal notranslate"><span class="pre">attr</span></code> is a string, the default value for that categorical edge
+attribute. Otherwise, a list of default values for each edge attribute.</p>
 </dd>
 </dl>
 </dd>
@@ -671,10 +672,45 @@ Otherwise, a list of default values for each edge attributes.</p>
 </dl>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>This helper tests set equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>) of edge attributes between parallel
+edges, which is intended for isomorphism checks (such as
+<a class="reference internal" href="networkx.algorithms.isomorphism.GraphMatcher.is_isomorphic.html#networkx.algorithms.isomorphism.GraphMatcher.is_isomorphic" title="networkx.algorithms.isomorphism.GraphMatcher.is_isomorphic"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_isomorphic()</span></code></a>).
+For subgraph monomorphism checks on multigraphs
+(<a class="reference internal" href="networkx.algorithms.isomorphism.GraphMatcher.subgraph_is_monomorphic.html#networkx.algorithms.isomorphism.GraphMatcher.subgraph_is_monomorphic" title="networkx.algorithms.isomorphism.GraphMatcher.subgraph_is_monomorphic"><code class="xref py py-meth docutils literal notranslate"><span class="pre">subgraph_is_monomorphic()</span></code></a>),
+<code class="docutils literal notranslate"><span class="pre">G1</span></code> may have additional parallel edges between matched nodes that are
+not present in <code class="docutils literal notranslate"><span class="pre">G2</span></code>. In that case, supply a custom <em class="xref py py-obj">edge_match</em> function
+that checks multiset containment (for example, with
+<a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.Counter" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">collections.Counter</span></code></a>) so both extra edges and repeated attribute
+values are handled appropriately.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">networkx.algorithms.isomorphism</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">iso</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nm</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">categorical_multiedge_match</span><span class="p">(</span><span class="s2">"size"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nm</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">categorical_multiedge_match</span><span class="p">([</span><span class="s2">"color"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"red"</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">em</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">categorical_multiedge_match</span><span class="p">(</span><span class="s2">"size"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">em</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">categorical_multiedge_match</span><span class="p">([</span><span class="s2">"color"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"red"</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>For subgraph monomorphism on a <em class="xref py py-obj">MultiGraph</em>, <a class="reference internal" href="#networkx.algorithms.isomorphism.categorical_multiedge_match" title="networkx.algorithms.isomorphism.categorical_multiedge_match"><code class="xref py py-obj docutils literal notranslate"><span class="pre">categorical_multiedge_match</span></code></a>
+enforces exact attribute set equality rather than containment:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">em</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">categorical_multiedge_match</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">iso</span><span class="o">.</span><span class="n">MultiGraphMatcher</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">edge_match</span><span class="o">=</span><span class="n">em</span><span class="p">)</span><span class="o">.</span><span class="n">subgraph_is_monomorphic</span><span class="p">()</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+<p>Using <a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.Counter" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">collections.Counter</span></code></a> checks multiset containment and accounts
+for repeated attribute values:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mono_match</span><span class="p">(</span><span class="n">e1</span><span class="p">,</span> <span class="n">e2</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">c1</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">e1</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="n">c2</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">e2</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">c2</span> <span class="o">&lt;=</span> <span class="n">c1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">iso</span><span class="o">.</span><span class="n">MultiGraphMatcher</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">edge_match</span><span class="o">=</span><span class="n">mono_match</span><span class="p">)</span><span class="o">.</span><span class="n">subgraph_is_monomorphic</span><span class="p">()</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H_dup</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">iso</span><span class="o">.</span><span class="n">MultiGraphMatcher</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">H_dup</span><span class="p">,</span> <span class="n">edge_match</span><span class="o">=</span><span class="n">mono_match</span><span class="p">)</span><span class="o">.</span><span class="n">subgraph_is_monomorphic</span><span class="p">()</span>
+<span class="go">False</span>
 </pre></div>
 </div>
 </dd></dl>

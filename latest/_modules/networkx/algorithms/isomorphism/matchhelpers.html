@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 13, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 14, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -632,6 +632,70 @@
 <div class="viewcode-block" id="categorical_multiedge_match">
 <a class="viewcode-back" href="../../../../reference/algorithms/generated/networkx.algorithms.isomorphism.categorical_multiedge_match.html#networkx.algorithms.isomorphism.categorical_multiedge_match">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">categorical_multiedge_match</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">default</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Returns a comparison function for a categorical edge attribute of multigraphs.</span>
+
+<span class="sd">    The value(s) of the attr(s) must be hashable and comparable via the ``==``</span>
+<span class="sd">    operator since they are placed into a ``set`` object. If the sets of edge</span>
+<span class="sd">    attribute values between a pair of nodes in ``G1`` and ``G2`` are equal,</span>
+<span class="sd">    then the constructed function returns ``True``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    attr : string | list</span>
+<span class="sd">        The name of the categorical edge attribute to compare, or a list of</span>
+<span class="sd">        categorical edge attributes to compare.</span>
+<span class="sd">    default : value | list</span>
+<span class="sd">        When `attr` is a string, the default value for that categorical edge</span>
+<span class="sd">        attribute. Otherwise, a list of default values for each edge attribute.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    match : function</span>
+<span class="sd">        The customized, categorical `edge_match` function.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    This helper tests set equality (``==``) of edge attributes between parallel</span>
+<span class="sd">    edges, which is intended for isomorphism checks (such as</span>
+<span class="sd">    :meth:`~networkx.algorithms.isomorphism.MultiGraphMatcher.is_isomorphic`).</span>
+<span class="sd">    For subgraph monomorphism checks on multigraphs</span>
+<span class="sd">    (:meth:`~networkx.algorithms.isomorphism.MultiGraphMatcher.subgraph_is_monomorphic`),</span>
+<span class="sd">    ``G1`` may have additional parallel edges between matched nodes that are</span>
+<span class="sd">    not present in ``G2``. In that case, supply a custom `edge_match` function</span>
+<span class="sd">    that checks multiset containment (for example, with</span>
+<span class="sd">    :class:`collections.Counter`) so both extra edges and repeated attribute</span>
+<span class="sd">    values are handled appropriately.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import networkx.algorithms.isomorphism as iso</span>
+<span class="sd">    &gt;&gt;&gt; em = iso.categorical_multiedge_match("size", 1)</span>
+<span class="sd">    &gt;&gt;&gt; em = iso.categorical_multiedge_match(["color", "size"], ["red", 2])</span>
+
+<span class="sd">    For subgraph monomorphism on a `MultiGraph`, `categorical_multiedge_match`</span>
+<span class="sd">    enforces exact attribute set equality rather than containment:</span>
+
+<span class="sd">    &gt;&gt;&gt; from collections import Counter</span>
+<span class="sd">    &gt;&gt;&gt; import networkx as nx</span>
+<span class="sd">    &gt;&gt;&gt; G = nx.MultiGraph([(0, 1, {"color": 0}), (0, 1, {"color": 1})])</span>
+<span class="sd">    &gt;&gt;&gt; H = nx.MultiGraph([(0, 1, {"color": 0})])</span>
+<span class="sd">    &gt;&gt;&gt; em = iso.categorical_multiedge_match("color", -1)</span>
+<span class="sd">    &gt;&gt;&gt; iso.MultiGraphMatcher(G, H, edge_match=em).subgraph_is_monomorphic()</span>
+<span class="sd">    False</span>
+
+<span class="sd">    Using :class:`collections.Counter` checks multiset containment and accounts</span>
+<span class="sd">    for repeated attribute values:</span>
+
+<span class="sd">    &gt;&gt;&gt; def mono_match(e1, e2):</span>
+<span class="sd">    ...     c1 = Counter(d.get("color", -1) for d in e1.values())</span>
+<span class="sd">    ...     c2 = Counter(d.get("color", -1) for d in e2.values())</span>
+<span class="sd">    ...     return c2 &lt;= c1</span>
+<span class="sd">    &gt;&gt;&gt; iso.MultiGraphMatcher(G, H, edge_match=mono_match).subgraph_is_monomorphic()</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; H_dup = nx.MultiGraph([(0, 1, {"color": 0}), (0, 1, {"color": 0})])</span>
+<span class="sd">    &gt;&gt;&gt; iso.MultiGraphMatcher(G, H_dup, edge_match=mono_match).subgraph_is_monomorphic()</span>
+<span class="sd">    False</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">match</span><span class="p">(</span><span class="n">datasets1</span><span class="p">,</span> <span class="n">datasets2</span><span class="p">):</span>
@@ -663,9 +727,6 @@
 <span class="c1"># Docstrings for categorical functions.</span>
 <span class="n">categorical_node_match</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">categorical_doc</span>
 <span class="n">categorical_edge_match</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">categorical_doc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"node"</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">)</span>
-<span class="n">tmpdoc</span> <span class="o">=</span> <span class="n">categorical_doc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"node"</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">)</span>
-<span class="n">tmpdoc</span> <span class="o">=</span> <span class="n">tmpdoc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"categorical_edge_match"</span><span class="p">,</span> <span class="s2">"categorical_multiedge_match"</span><span class="p">)</span>
-<span class="n">categorical_multiedge_match</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">tmpdoc</span>
 
 
 <span class="n">numerical_doc</span> <span class="o">=</span> <span class="s2">"""</span>

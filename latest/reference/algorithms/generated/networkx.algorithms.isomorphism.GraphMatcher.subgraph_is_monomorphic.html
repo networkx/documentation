@@ -72,7 +72,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 13, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 14, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -650,6 +650,14 @@
 <dt class="sig sig-object py" id="networkx.algorithms.isomorphism.GraphMatcher.subgraph_is_monomorphic">
 <span class="sig-prename descclassname"><span class="pre">GraphMatcher.</span></span><span class="sig-name descname"><span class="pre">subgraph_is_monomorphic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/networkx/algorithms/isomorphism/isomorphvf2.html#GraphMatcher.subgraph_is_monomorphic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#networkx.algorithms.isomorphism.GraphMatcher.subgraph_is_monomorphic" title="Link to this definition">#</a></dt>
 <dd><p>Returns <em class="xref py py-obj">True</em> if a subgraph of <code class="docutils literal notranslate"><span class="pre">G1</span></code> is monomorphic to <code class="docutils literal notranslate"><span class="pre">G2</span></code>.</p>
+<p class="rubric">Notes</p>
+<p>For multigraphs, built-in multiedge match helpers such as
+<a class="reference internal" href="networkx.algorithms.isomorphism.categorical_multiedge_match.html#networkx.algorithms.isomorphism.categorical_multiedge_match" title="networkx.algorithms.isomorphism.categorical_multiedge_match"><code class="xref py py-func docutils literal notranslate"><span class="pre">categorical_multiedge_match()</span></code></a>
+check equality of all parallel edge attributes between a pair of nodes,
+which is intended for isomorphism checks. When testing subgraph
+monomorphism where <code class="docutils literal notranslate"><span class="pre">G1</span></code> may contain extra parallel edges not in
+<code class="docutils literal notranslate"><span class="pre">G2</span></code>, provide a custom <em class="xref py py-obj">edge_match</em> function that checks multiset
+containment (e.g., using <a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.Counter" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">collections.Counter</span></code></a>).</p>
 <p class="rubric">Examples</p>
 <p>When creating the <a class="reference internal" href="../isomorphism.vf2.html#networkx.algorithms.isomorphism.GraphMatcher" title="networkx.algorithms.isomorphism.GraphMatcher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GraphMatcher</span></code></a>, the order of the arguments is important.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">([(</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">)])</span>
@@ -665,6 +673,20 @@
 <p>Check whether a subgraph of H is monomorphic to G:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">isomatcher</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">GraphMatcher</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">G</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">isomatcher</span><span class="o">.</span><span class="n">subgraph_is_monomorphic</span><span class="p">()</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>For a <em class="xref py py-obj">MultiGraph</em> with edge attributes, define a multiset-containment
+<em class="xref py py-obj">edge_match</em> function using <a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.Counter" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">collections.Counter</span></code></a>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">MG</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">MH</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mono_match</span><span class="p">(</span><span class="n">e1</span><span class="p">,</span> <span class="n">e2</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">c1</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">e1</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="n">c2</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">e2</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">c2</span> <span class="o">&lt;=</span> <span class="n">c1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mgm</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">MultiGraphMatcher</span><span class="p">(</span><span class="n">MG</span><span class="p">,</span> <span class="n">MH</span><span class="p">,</span> <span class="n">edge_match</span><span class="o">=</span><span class="n">mono_match</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mgm</span><span class="o">.</span><span class="n">subgraph_is_monomorphic</span><span class="p">()</span>
 <span class="go">True</span>
 </pre></div>
 </div>
