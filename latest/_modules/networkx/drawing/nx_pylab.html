@@ -839,6 +839,7 @@
 <span class="sd">            * h_align : center</span>
 <span class="sd">            * v_align : center</span>
 <span class="sd">            * bbox : Dict describing a `matplotlib.patches.FancyBboxPatch`.</span>
+<span class="sd">            * rotation : 0,</span>
 <span class="sd">              Default is None.</span>
 
 <span class="sd">        * - node_shape</span>
@@ -946,6 +947,7 @@
 <span class="sd">        * v_align : The vertical alignment of the label.</span>
 <span class="sd">            one of "top", "center", "bottom"; default: "center"</span>
 <span class="sd">        * bbox : A dict of parameters for `matplotlib.patches.FancyBboxPatch`.</span>
+<span class="sd">        * rotation : The degree of angle to rotate the label.</span>
 
 <span class="sd">        Visible nodes without this attribute will be treated as if the value was True.</span>
 
@@ -1083,6 +1085,7 @@
             <span class="s2">"h_align"</span><span class="p">:</span> <span class="s2">"center"</span><span class="p">,</span>
             <span class="s2">"v_align"</span><span class="p">:</span> <span class="s2">"center"</span><span class="p">,</span>
             <span class="s2">"bbox"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"rotation"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
         <span class="p">},</span>
         <span class="s2">"node_shape"</span><span class="p">:</span> <span class="s2">"o"</span><span class="p">,</span>
         <span class="s2">"node_alpha"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
@@ -1488,6 +1491,7 @@
                 <span class="n">verticalalignment</span><span class="o">=</span><span class="n">lbl</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"v_align"</span><span class="p">,</span> <span class="n">defaults</span><span class="p">[</span><span class="s2">"node_label"</span><span class="p">][</span><span class="s2">"v_align"</span><span class="p">]),</span>
                 <span class="n">transform</span><span class="o">=</span><span class="n">canvas</span><span class="o">.</span><span class="n">transData</span><span class="p">,</span>
                 <span class="n">bbox</span><span class="o">=</span><span class="n">lbl</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bbox"</span><span class="p">,</span> <span class="n">defaults</span><span class="p">[</span><span class="s2">"node_label"</span><span class="p">][</span><span class="s2">"bbox"</span><span class="p">]),</span>
+                <span class="n">rotation</span><span class="o">=</span><span class="n">lbl</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rotation"</span><span class="p">,</span> <span class="n">defaults</span><span class="p">[</span><span class="s2">"node_label"</span><span class="p">][</span><span class="s2">"rotation"</span><span class="p">]),</span>
             <span class="p">)</span>
 
     <span class="c1">### Draw edges</span>
@@ -2717,6 +2721,7 @@
     <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">clip_on</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">hide_ticks</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Draw node labels on the graph G.</span>
 
@@ -2772,6 +2777,10 @@
 <span class="sd">        are removed from the axes. To set ticks and tick labels to the pyplot default,</span>
 <span class="sd">        use ``hide_ticks=False``.</span>
 
+<span class="sd">    rotation : float or dictionary of floats (default=0)</span>
+<span class="sd">        Rotation of text labels in degrees (anti-clockwise). If a dictionary is</span>
+<span class="sd">        specified it must be keyed by node.</span>
+
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
@@ -2819,6 +2828,9 @@
     <span class="n">check_individual_params</span><span class="p">(</span><span class="n">font_weight</span><span class="p">,</span> <span class="s2">"font_weight"</span><span class="p">)</span>
     <span class="n">check_individual_params</span><span class="p">(</span><span class="n">font_family</span><span class="p">,</span> <span class="s2">"font_family"</span><span class="p">)</span>
     <span class="n">check_individual_params</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">)</span>
+    <span class="n">check_individual_params</span><span class="p">(</span><span class="n">horizontalalignment</span><span class="p">,</span> <span class="s2">"horizontalalignment"</span><span class="p">)</span>
+    <span class="n">check_individual_params</span><span class="p">(</span><span class="n">verticalalignment</span><span class="p">,</span> <span class="s2">"verticalalignment"</span><span class="p">)</span>
+    <span class="n">check_individual_params</span><span class="p">(</span><span class="n">rotation</span><span class="p">,</span> <span class="s2">"rotation"</span><span class="p">)</span>
 
     <span class="n">text_items</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># there is no text collection so we'll fake one</span>
     <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -2834,11 +2846,16 @@
             <span class="n">family</span><span class="o">=</span><span class="n">get_param_value</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">font_family</span><span class="p">,</span> <span class="s2">"font_family"</span><span class="p">),</span>
             <span class="n">weight</span><span class="o">=</span><span class="n">get_param_value</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">font_weight</span><span class="p">,</span> <span class="s2">"font_weight"</span><span class="p">),</span>
             <span class="n">alpha</span><span class="o">=</span><span class="n">get_param_value</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">),</span>
-            <span class="n">horizontalalignment</span><span class="o">=</span><span class="n">horizontalalignment</span><span class="p">,</span>
-            <span class="n">verticalalignment</span><span class="o">=</span><span class="n">verticalalignment</span><span class="p">,</span>
+            <span class="n">horizontalalignment</span><span class="o">=</span><span class="n">get_param_value</span><span class="p">(</span>
+                <span class="n">n</span><span class="p">,</span> <span class="n">horizontalalignment</span><span class="p">,</span> <span class="s2">"horizontalalignment"</span>
+            <span class="p">),</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="n">get_param_value</span><span class="p">(</span>
+                <span class="n">n</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="p">,</span> <span class="s2">"verticalalignment"</span>
+            <span class="p">),</span>
             <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transData</span><span class="p">,</span>
             <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">,</span>
             <span class="n">clip_on</span><span class="o">=</span><span class="n">clip_on</span><span class="p">,</span>
+            <span class="n">rotation</span><span class="o">=</span><span class="n">get_param_value</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">rotation</span><span class="p">,</span> <span class="s2">"rotation"</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="n">text_items</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>
 
