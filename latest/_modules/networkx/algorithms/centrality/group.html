@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 15, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 17, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -1097,21 +1097,33 @@
 <div class="viewcode-block" id="group_closeness_centrality">
 <a class="viewcode-back" href="../../../../reference/algorithms/generated/networkx.algorithms.centrality.group_closeness_centrality.html#networkx.algorithms.centrality.group_closeness_centrality">[docs]</a>
 <span class="nd">@nx</span><span class="o">.</span><span class="n">_dispatchable</span><span class="p">(</span><span class="n">edge_attrs</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">group_closeness_centrality</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">group_closeness_centrality</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wf_improved</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Compute the group closeness centrality for a group of nodes.</span>
 
 <span class="sd">    Group closeness centrality of a group of nodes $S$ is a measure</span>
 <span class="sd">    of how close the group is to the other nodes in the graph.</span>
+<span class="sd">    For directed graphs, this computes the incoming distance to $S$,</span>
+<span class="sd">    not the outgoing distance. To use outward distance, act on</span>
+<span class="sd">    ``G.reverse()``.</span>
 
 <span class="sd">    .. math::</span>
 
-<span class="sd">       c_{close}(S) = \frac{|V-S|}{\sum_{v \in V-S} d_{S, v}}</span>
+<span class="sd">       c_{close}(S) = \frac{n - |S|}{\sum_{v \in R} d_{S, v}}</span>
 
-<span class="sd">       d_{S, v} = min_{u \in S} (d_{u, v})</span>
+<span class="sd">       d_{S, v} = \min_{u \in S} (d_{v, u})</span>
 
-<span class="sd">    where $V$ is the set of nodes, $d_{S, v}$ is the distance of</span>
-<span class="sd">    the group $S$ from $v$ defined as above. ($V-S$ is the set of nodes</span>
-<span class="sd">    in $V$ that are not in $S$).</span>
+<span class="sd">    where $R$ is the set of nodes in $G$ (including $S$) that can reach</span>
+<span class="sd">    at least one node in $S$, $n = |R|$, and $d_{S, v}$ is the incoming</span>
+<span class="sd">    distance from node $v$ to group $S$.</span>
+
+<span class="sd">    Following Wasserman and Faust (as in :func:`closeness_centrality`),</span>
+<span class="sd">    when ``wf_improved=True`` the value for graphs with unreachable nodes</span>
+<span class="sd">    is scaled by the fraction of non-group nodes that can reach $S$.</span>
+<span class="sd">    Letting $N$ denote the total number of nodes in $G$,</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">       c_{WF}(S) = \frac{n - |S|}{N - |S|} \frac{n - |S|}{\sum_{v \in R} d_{S, v}}</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1126,6 +1138,12 @@
 <span class="sd">       If None, all edge weights are considered equal.</span>
 <span class="sd">       Otherwise holds the name of the edge attribute used as weight.</span>
 <span class="sd">       The weight of an edge is treated as the length or distance between the two sides.</span>
+
+<span class="sd">    wf_improved : bool, optional (default=True)</span>
+<span class="sd">       If True, scale by the fraction of non-group nodes that can reach ``S``.</span>
+<span class="sd">       This gives the Wasserman and Faust improved formula. For connected</span>
+<span class="sd">       (or strongly connected directed) graphs it is the same as the</span>
+<span class="sd">       original formula.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1148,14 +1166,11 @@
 
 <span class="sd">    Higher values of closeness indicate greater centrality.</span>
 
-<span class="sd">    It is assumed that 1 / 0 is 0 (required in the case of directed graphs,</span>
-<span class="sd">    or when a shortest path length is 0).</span>
+<span class="sd">    It is assumed that 1 / 0 is 0 (required in the case of isolated nodes,</span>
+<span class="sd">    empty groups, or when a shortest path length is 0).</span>
 
 <span class="sd">    The number of nodes in the group must be a maximum of ``N - 1`` where ``N``</span>
 <span class="sd">    is the total number of nodes in the graph.</span>
-
-<span class="sd">    For directed graphs, the incoming distance is utilized here. To use the</span>
-<span class="sd">    outward distance, act on `G.reverse()`.</span>
 
 <span class="sd">    For weighted graphs the edge weights must be greater than zero.</span>
 <span class="sd">    Zero edge weights can produce an infinite number of equal length</span>
@@ -1173,23 +1188,25 @@
 <span class="sd">       WWWConference Proceedings, 2014. 689-694.</span>
 <span class="sd">       https://doi.org/10.1145/2567948.2579356</span>
 <span class="sd">    """</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>  <span class="c1"># set of nodes in group S</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">S</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">if</span> <span class="n">S</span> <span class="o">-</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>  <span class="c1"># element(s) of S not in G</span>
+        <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NodeNotFound</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The node(s) </span><span class="si">{</span><span class="n">S</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="si">}</span><span class="s2"> are in S but not in G."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">S</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+
     <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">is_directed</span><span class="p">():</span>
         <span class="n">G</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>  <span class="c1"># reverse view</span>
-    <span class="n">closeness</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># initialize to 0</span>
-    <span class="n">V</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>  <span class="c1"># set of nodes in G</span>
-    <span class="n">S</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>  <span class="c1"># set of nodes in group S</span>
-    <span class="n">V_S</span> <span class="o">=</span> <span class="n">V</span> <span class="o">-</span> <span class="n">S</span>  <span class="c1"># set of nodes in V but not S</span>
-    <span class="n">shortest_path_lengths</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">multi_source_dijkstra_path_length</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight</span><span class="p">)</span>
-    <span class="c1"># accumulation</span>
-    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">V_S</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">closeness</span> <span class="o">+=</span> <span class="n">shortest_path_lengths</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
-        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>  <span class="c1"># no path exists</span>
-            <span class="n">closeness</span> <span class="o">+=</span> <span class="mi">0</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">closeness</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">V_S</span><span class="p">)</span> <span class="o">/</span> <span class="n">closeness</span>
-    <span class="k">except</span> <span class="ne">ZeroDivisionError</span><span class="p">:</span>  <span class="c1"># 1 / 0 assumed as 0</span>
-        <span class="n">closeness</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">spl_S</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">multi_source_dijkstra_path_length</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight</span><span class="p">)</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">spl_S</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+
+    <span class="k">if</span> <span class="n">distance</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>  <span class="c1"># isolated node(s) have zero centrality</span>
+    <span class="n">n_reachable</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">spl_S</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>
+    <span class="n">closeness</span> <span class="o">=</span> <span class="n">n_reachable</span> <span class="o">/</span> <span class="n">distance</span>
+    <span class="k">if</span> <span class="n">wf_improved</span><span class="p">:</span>
+        <span class="n">closeness</span> <span class="o">*=</span> <span class="n">n_reachable</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">S</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">closeness</span></div>
 
 

@@ -73,7 +73,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 15, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 17, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -646,15 +646,24 @@
 <h1>group_closeness_centrality<a class="headerlink" href="#group-closeness-centrality" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="networkx.algorithms.centrality.group_closeness_centrality">
-<span class="sig-name descname"><span class="pre">group_closeness_centrality</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">G</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/networkx/algorithms/centrality/group.html#group_closeness_centrality"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#networkx.algorithms.centrality.group_closeness_centrality" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">group_closeness_centrality</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">G</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">wf_improved</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/networkx/algorithms/centrality/group.html#group_closeness_centrality"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#networkx.algorithms.centrality.group_closeness_centrality" title="Link to this definition">#</a></dt>
 <dd><p>Compute the group closeness centrality for a group of nodes.</p>
 <p>Group closeness centrality of a group of nodes <span class="math notranslate nohighlight">\(S\)</span> is a measure
-of how close the group is to the other nodes in the graph.</p>
+of how close the group is to the other nodes in the graph.
+For directed graphs, this computes the incoming distance to <span class="math notranslate nohighlight">\(S\)</span>,
+not the outgoing distance. To use outward distance, act on
+<code class="docutils literal notranslate"><span class="pre">G.reverse()</span></code>.</p>
 <div class="math notranslate nohighlight">
-\[ \begin{align}\begin{aligned}c_{close}(S) = \frac{|V-S|}{\sum_{v \in V-S} d_{S, v}}\\d_{S, v} = min_{u \in S} (d_{u, v})\end{aligned}\end{align} \]</div>
-<p>where <span class="math notranslate nohighlight">\(V\)</span> is the set of nodes, <span class="math notranslate nohighlight">\(d_{S, v}\)</span> is the distance of
-the group <span class="math notranslate nohighlight">\(S\)</span> from <span class="math notranslate nohighlight">\(v\)</span> defined as above. (<span class="math notranslate nohighlight">\(V-S\)</span> is the set of nodes
-in <span class="math notranslate nohighlight">\(V\)</span> that are not in <span class="math notranslate nohighlight">\(S\)</span>).</p>
+\[ \begin{align}\begin{aligned}c_{close}(S) = \frac{n - |S|}{\sum_{v \in R} d_{S, v}}\\d_{S, v} = \min_{u \in S} (d_{v, u})\end{aligned}\end{align} \]</div>
+<p>where <span class="math notranslate nohighlight">\(R\)</span> is the set of nodes in <span class="math notranslate nohighlight">\(G\)</span> (including <span class="math notranslate nohighlight">\(S\)</span>) that can reach
+at least one node in <span class="math notranslate nohighlight">\(S\)</span>, <span class="math notranslate nohighlight">\(n = |R|\)</span>, and <span class="math notranslate nohighlight">\(d_{S, v}\)</span> is the incoming
+distance from node <span class="math notranslate nohighlight">\(v\)</span> to group <span class="math notranslate nohighlight">\(S\)</span>.</p>
+<p>Following Wasserman and Faust (as in <a class="reference internal" href="networkx.algorithms.centrality.closeness_centrality.html#networkx.algorithms.centrality.closeness_centrality" title="networkx.algorithms.centrality.closeness_centrality"><code class="xref py py-func docutils literal notranslate"><span class="pre">closeness_centrality()</span></code></a>),
+when <code class="docutils literal notranslate"><span class="pre">wf_improved=True</span></code> the value for graphs with unreachable nodes
+is scaled by the fraction of non-group nodes that can reach <span class="math notranslate nohighlight">\(S\)</span>.
+Letting <span class="math notranslate nohighlight">\(N\)</span> denote the total number of nodes in <span class="math notranslate nohighlight">\(G\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[c_{WF}(S) = \frac{n - |S|}{N - |S|} \frac{n - |S|}{\sum_{v \in R} d_{S, v}}\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
@@ -666,6 +675,11 @@ centrality is to be calculated.</p>
 <dt><strong>weight</strong><span class="classifier">None or string, optional (default=None)</span></dt><dd><p>If None, all edge weights are considered equal.
 Otherwise holds the name of the edge attribute used as weight.
 The weight of an edge is treated as the length or distance between the two sides.</p>
+</dd>
+<dt><strong>wf_improved</strong><span class="classifier">bool, optional (default=True)</span></dt><dd><p>If True, scale by the fraction of non-group nodes that can reach <code class="docutils literal notranslate"><span class="pre">S</span></code>.
+This gives the Wasserman and Faust improved formula. For connected
+(or strongly connected directed) graphs it is the same as the
+original formula.</p>
 </dd>
 </dl>
 </dd>
@@ -692,12 +706,10 @@ The weight of an edge is treated as the length or distance between the two sides
 <p>The measure was introduced in <a class="reference internal" href="#r588f89ed59cc-1" id="id1">[1]</a>.
 The formula implemented here is described in <a class="reference internal" href="#r588f89ed59cc-2" id="id2">[2]</a>.</p>
 <p>Higher values of closeness indicate greater centrality.</p>
-<p>It is assumed that 1 / 0 is 0 (required in the case of directed graphs,
-or when a shortest path length is 0).</p>
+<p>It is assumed that 1 / 0 is 0 (required in the case of isolated nodes,
+empty groups, or when a shortest path length is 0).</p>
 <p>The number of nodes in the group must be a maximum of <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">-</span> <span class="pre">1</span></code> where <code class="docutils literal notranslate"><span class="pre">N</span></code>
 is the total number of nodes in the graph.</p>
-<p>For directed graphs, the incoming distance is utilized here. To use the
-outward distance, act on <em class="xref py py-obj">G.reverse()</em>.</p>
 <p>For weighted graphs the edge weights must be greater than zero.
 Zero edge weights can produce an infinite number of equal length
 paths between pairs of nodes.</p>
