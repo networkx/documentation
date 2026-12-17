@@ -579,6 +579,26 @@
 <span class="p">]</span>
 
 
+<span class="c1"># TODO: This function can be removed when matplotlib v3.12 is the minimum supported</span>
+<span class="c1"># version</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_mpl_FancyArrowPatch_legend_stub</span><span class="p">(</span>
+    <span class="n">legend</span><span class="p">,</span> <span class="n">orig_handle</span><span class="p">,</span> <span class="n">xdescent</span><span class="p">,</span> <span class="n">ydescent</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">fontsize</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A patch_func for generating a legend patch that matches the color/style</span>
+<span class="sd">    of FancyArrowPatch objects (used for representing directed edges).</span>
+
+<span class="sd">    See https://matplotlib.org/stable/api/legend_handler_api.html#matplotlib.legend_handler.HandlerPatch</span>
+<span class="sd">    for further detail on the legend handler API."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpl</span>
+
+    <span class="k">return</span> <span class="n">mpl</span><span class="o">.</span><span class="n">patches</span><span class="o">.</span><span class="n">FancyArrowPatch</span><span class="p">(</span>
+        <span class="p">(</span><span class="o">-</span><span class="n">xdescent</span><span class="p">,</span> <span class="o">-</span><span class="n">ydescent</span> <span class="o">+</span> <span class="n">height</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+        <span class="p">(</span><span class="o">-</span><span class="n">xdescent</span> <span class="o">+</span> <span class="n">width</span><span class="p">,</span> <span class="o">-</span><span class="n">ydescent</span> <span class="o">+</span> <span class="n">height</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+        <span class="n">arrowstyle</span><span class="o">=</span><span class="n">orig_handle</span><span class="o">.</span><span class="n">get_arrowstyle</span><span class="p">(),</span>
+        <span class="n">mutation_scale</span><span class="o">=</span><span class="n">width</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
 <div class="viewcode-block" id="apply_matplotlib_colors">
 <a class="viewcode-back" href="../../../reference/generated/networkx.drawing.nx_pylab.apply_matplotlib_colors.html#networkx.drawing.nx_pylab.apply_matplotlib_colors">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">apply_matplotlib_colors</span><span class="p">(</span>
@@ -2557,6 +2577,23 @@
                 <span class="n">msg</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"connectionstyle"</span><span class="p">),</span> <span class="n">category</span><span class="o">=</span><span class="ne">UserWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span>
             <span class="p">)</span>
 
+    <span class="c1"># -------------------------------------------------------------------------</span>
+    <span class="c1"># TODO: this chunk between the comment lines can be deleted when</span>
+    <span class="c1"># matplotlib v3.12 becomes the minimum supported version</span>
+    <span class="c1">#</span>
+    <span class="c1"># When using FancyArrowPatches + labels, add a custom FancyArrowPatch</span>
+    <span class="c1"># legend handler to the matplotlib default legend_handlers to fully render</span>
+    <span class="c1"># the FancyArrowPatch properties (especially the arrowstyle) in the legend</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">use_linecollection</span> <span class="ow">and</span> <span class="n">label</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">mpl</span><span class="o">.</span><span class="n">legend</span><span class="o">.</span><span class="n">Legend</span><span class="o">.</span><span class="n">update_default_handler_map</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">mpl</span><span class="o">.</span><span class="n">patches</span><span class="o">.</span><span class="n">FancyArrowPatch</span><span class="p">:</span> <span class="n">mpl</span><span class="o">.</span><span class="n">legend_handler</span><span class="o">.</span><span class="n">HandlerPatch</span><span class="p">(</span>
+                    <span class="n">patch_func</span><span class="o">=</span><span class="n">_make_mpl_FancyArrowPatch_legend_stub</span>
+                <span class="p">)</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="c1"># -------------------------------------------------------------------------</span>
+
     <span class="c1"># NOTE: Arrowstyle modification must occur after the warnings section</span>
     <span class="k">if</span> <span class="n">arrowstyle</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">arrowstyle</span> <span class="o">=</span> <span class="s2">"-|&gt;"</span> <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">is_directed</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"-"</span>
@@ -2668,21 +2705,10 @@
         <span class="n">edge_viz_obj</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">edgelist</span><span class="p">)):</span>
             <span class="n">arrow</span> <span class="o">=</span> <span class="n">fancy_arrow_factory</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">label</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">arrow</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">arrow</span><span class="p">)</span>
             <span class="n">edge_viz_obj</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">arrow</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># Match the line legend used for edges drawn as a collection.</span>
-            <span class="n">first_arrow</span> <span class="o">=</span> <span class="n">edge_viz_obj</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">add_artist</span><span class="p">(</span>
-                <span class="n">mpl</span><span class="o">.</span><span class="n">lines</span><span class="o">.</span><span class="n">Line2D</span><span class="p">(</span>
-                    <span class="p">[],</span>
-                    <span class="p">[],</span>
-                    <span class="n">color</span><span class="o">=</span><span class="n">first_arrow</span><span class="o">.</span><span class="n">get_edgecolor</span><span class="p">(),</span>
-                    <span class="n">linewidth</span><span class="o">=</span><span class="n">first_arrow</span><span class="o">.</span><span class="n">get_linewidth</span><span class="p">(),</span>
-                    <span class="n">linestyle</span><span class="o">=</span><span class="n">first_arrow</span><span class="o">.</span><span class="n">get_linestyle</span><span class="p">(),</span>
-                    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
 
     <span class="c1"># update view after drawing</span>
     <span class="n">padx</span><span class="p">,</span> <span class="n">pady</span> <span class="o">=</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">h</span>
