@@ -594,7 +594,8 @@
 <span class="sd">        This function returns a callable that accepts exactly three inputs:</span>
 <span class="sd">        a node, an node adjacent to the first one, and the edge attribute</span>
 <span class="sd">        dictionary for the eedge joining those nodes. That function returns</span>
-<span class="sd">        a number representing the weight of an edge.</span>
+<span class="sd">        a number or None representing the weight of an edge. None indicates</span>
+<span class="sd">        a hidden edge.</span>
 
 <span class="sd">    If `G` is a multigraph, and `weight` is not callable, the</span>
 <span class="sd">    minimum edge weight over all parallel edges is returned. If any edge</span>
@@ -1773,7 +1774,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    heuristic : bool</span>
 <span class="sd">        Determines whether to use a heuristic to early detect negative</span>
@@ -1842,12 +1843,15 @@
     <span class="n">weight</span> <span class="o">=</span> <span class="n">_weight_function</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">is_multigraph</span><span class="p">():</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">d</span><span class="p">})</span> <span class="o">&lt;</span> <span class="mi">0</span>
+            <span class="p">(</span><span class="n">w</span> <span class="o">:=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">d</span><span class="p">}))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">0</span>
             <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">selfloop_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXUnbounded</span><span class="p">(</span><span class="s2">"Negative cycle detected."</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">selfloop_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">w</span> <span class="o">:=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">selfloop_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="p">):</span>
             <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXUnbounded</span><span class="p">(</span><span class="s2">"Negative cycle detected."</span><span class="p">)</span>
 
     <span class="n">dist</span> <span class="o">=</span> <span class="p">{</span><span class="n">source</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
@@ -1892,7 +1896,8 @@
 <span class="sd">        The weight of an edge is the value returned by the function. The</span>
 <span class="sd">        function must accept exactly three positional arguments: the two</span>
 <span class="sd">        endpoints of an edge and the dictionary of edge attributes for</span>
-<span class="sd">        that edge. The function must return a number.</span>
+<span class="sd">        that edge. The function must return a number or None to indicate a</span>
+<span class="sd">        hidden edge.</span>
 
 <span class="sd">    pred : dict of lists, optional (default=None)</span>
 <span class="sd">        dict to store a list of predecessors keyed by that node</span>
@@ -1984,7 +1989,8 @@
 <span class="sd">        The weight of an edge is the value returned by the function. The</span>
 <span class="sd">        function must accept exactly three positional arguments: the two</span>
 <span class="sd">        endpoints of an edge and the dictionary of edge attributes for</span>
-<span class="sd">        that edge. The function must return a number.</span>
+<span class="sd">        that edge. The function must return a number or None to indicate a</span>
+<span class="sd">        hidden edge.</span>
 
 <span class="sd">    pred : dict of lists</span>
 <span class="sd">        dict to store a list of predecessors keyed by that node</span>
@@ -2039,7 +2045,10 @@
         <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">pred_u</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">in_q</span> <span class="k">for</span> <span class="n">pred_u</span> <span class="ow">in</span> <span class="n">pred</span><span class="p">[</span><span class="n">u</span><span class="p">]):</span>
             <span class="n">dist_u</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">u</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">G_succ</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="n">dist_v</span> <span class="o">=</span> <span class="n">dist_u</span> <span class="o">+</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="n">cost</span> <span class="o">=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">cost</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">dist_v</span> <span class="o">=</span> <span class="n">dist_u</span> <span class="o">+</span> <span class="n">cost</span>
 
                 <span class="k">if</span> <span class="n">dist_v</span> <span class="o">&lt;</span> <span class="n">dist</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">inf</span><span class="p">):</span>
                     <span class="c1"># In this conditional branch we are updating the path with v.</span>
@@ -2110,7 +2119,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2173,7 +2182,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2244,7 +2253,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2303,7 +2312,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2373,7 +2382,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2462,7 +2471,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2520,7 +2529,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2582,7 +2591,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2639,12 +2648,15 @@
     <span class="n">weight</span> <span class="o">=</span> <span class="n">_weight_function</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">G</span><span class="o">.</span><span class="n">is_multigraph</span><span class="p">():</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">d</span><span class="p">})</span> <span class="o">&lt;</span> <span class="mi">0</span>
+            <span class="p">(</span><span class="n">w</span> <span class="o">:=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">d</span><span class="p">}))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">0</span>
             <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">selfloop_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXUnbounded</span><span class="p">(</span><span class="s2">"Negative cycle detected."</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">selfloop_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">w</span> <span class="o">:=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">selfloop_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="p">):</span>
             <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXUnbounded</span><span class="p">(</span><span class="s2">"Negative cycle detected."</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
@@ -2674,7 +2686,10 @@
         <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">relabeled</span> <span class="o">-</span> <span class="n">neg_count</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
             <span class="n">d_u</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">u</span><span class="p">]</span>
             <span class="c1"># Skip nodes without out-edges of negative reduced costs.</span>
-            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">d_u</span> <span class="o">+</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">d</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">G_succ</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">w</span> <span class="o">:=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">d_u</span> <span class="o">+</span> <span class="n">w</span> <span class="o">&gt;=</span> <span class="n">d</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">G_succ</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">):</span>
                 <span class="k">continue</span>
             <span class="c1"># Nonrecursive DFS that inserts nodes reachable from u via edges of</span>
             <span class="c1"># nonpositive reduced costs into to_scan in (reverse) topological</span>
@@ -2691,7 +2706,10 @@
                     <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
                     <span class="n">in_stack</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
                     <span class="k">continue</span>
-                <span class="n">t</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">+</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="n">w</span> <span class="o">=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">w</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">t</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">+</span> <span class="n">w</span>
                 <span class="n">d_v</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
                 <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">d_v</span><span class="p">:</span>
                     <span class="n">d</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>
@@ -2718,6 +2736,8 @@
             <span class="n">d_u</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">u</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">G_succ</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="n">w_e</span> <span class="o">=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">w_e</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">continue</span>
                 <span class="k">if</span> <span class="n">d_u</span> <span class="o">+</span> <span class="n">w_e</span> <span class="o">&lt;</span> <span class="n">d</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span>
                     <span class="n">d</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">d_u</span> <span class="o">+</span> <span class="n">w_e</span>
                     <span class="n">pred</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">u</span>
@@ -2758,7 +2778,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    heuristic : bool</span>
 <span class="sd">        Determines whether to use a heuristic to early detect negative</span>
@@ -2847,7 +2867,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -3089,7 +3109,7 @@
 <span class="sd">        returned by the function. The function must accept exactly three</span>
 <span class="sd">        positional arguments: the two endpoints of an edge and the</span>
 <span class="sd">        dictionary of edge attributes for that edge. The function must</span>
-<span class="sd">        return a number.</span>
+<span class="sd">        return a number or None to indicate a hidden edge.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -3140,7 +3160,10 @@
     <span class="c1"># Update the weight function to take into account the Bellman--Ford</span>
     <span class="c1"># relaxation distances.</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">new_weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">+</span> <span class="n">dist_bellman</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">-</span> <span class="n">dist_bellman</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">w</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">w</span> <span class="o">+</span> <span class="n">dist_bellman</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">-</span> <span class="n">dist_bellman</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">dist_path</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
         <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="p">[</span><span class="n">v</span><span class="p">]}</span>

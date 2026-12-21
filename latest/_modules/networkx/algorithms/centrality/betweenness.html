@@ -588,11 +588,17 @@
 <span class="sd">        If `True`, the betweenness values are rescaled by dividing by the number of</span>
 <span class="sd">        possible $(s, t)$-pairs in the graph.</span>
 
-<span class="sd">    weight : None or string, optional (default=None)</span>
-<span class="sd">        If `None`, all edge weights are 1.</span>
-<span class="sd">        Otherwise holds the name of the edge attribute used as weight.</span>
-<span class="sd">        Weights are used to calculate weighted shortest paths, so they are</span>
-<span class="sd">        interpreted as distances.</span>
+<span class="sd">    weight : None, string, or function, optional (default=None)</span>
+<span class="sd">        If `None`, all edge weights are 1. If a string, edge weights are</span>
+<span class="sd">        accessed via the edge attribute with this key. If no such edge</span>
+<span class="sd">        attribute exists, the weight of the edge is assumed to be 1.</span>
+
+<span class="sd">        If this is a function, the weight of an edge is the value returned</span>
+<span class="sd">        by the function. The function must accept exactly three positional</span>
+<span class="sd">        arguments: the two endpoints of an edge and the dictionary of edge</span>
+<span class="sd">        attributes for that edge. The function must return a number or `None`</span>
+<span class="sd">        to indicate a hidden edge.</span>
+<span class="sd">        Weights are interpreted as distances.</span>
 
 <span class="sd">    endpoints : bool, optional (default=False)</span>
 <span class="sd">        If `True`, include the endpoints $s$ and $t$ in the shortest path counts.</span>
@@ -817,11 +823,17 @@
 <span class="sd">        If `True`, the betweenness values are rescaled by dividing by the number of</span>
 <span class="sd">        possible $(s, t)$-pairs in the graph.</span>
 
-<span class="sd">    weight : None or string, optional (default=None)</span>
-<span class="sd">        If `None`, all edge weights are 1.</span>
-<span class="sd">        Otherwise holds the name of the edge attribute used as weight.</span>
-<span class="sd">        Weights are used to calculate weighted shortest paths, so they are</span>
-<span class="sd">        interpreted as distances.</span>
+<span class="sd">    weight : None, string, or function, optional (default=None)</span>
+<span class="sd">        If `None`, all edge weights are 1. If a string, edge weights are</span>
+<span class="sd">        accessed via the edge attribute with this key. If no such edge</span>
+<span class="sd">        attribute exists, the weight of the edge is assumed to be 1.</span>
+
+<span class="sd">        If this is a function, the weight of an edge is the value returned</span>
+<span class="sd">        by the function. The function must accept exactly three positional</span>
+<span class="sd">        arguments: the two endpoints of an edge and the dictionary of edge</span>
+<span class="sd">        attributes for that edge. The function must return a number or `None`</span>
+<span class="sd">        to indicate a hidden edge.</span>
+<span class="sd">        Weights are interpreted as distances.</span>
 
 <span class="sd">    seed : integer, random_state, or None (default)</span>
 <span class="sd">        Indicator of random number generation state.</span>
@@ -986,7 +998,10 @@
         <span class="n">S</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
         <span class="n">D</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist</span>
         <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">edgedata</span> <span class="ow">in</span> <span class="n">G</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">vw_dist</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">+</span> <span class="n">weight</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">edgedata</span><span class="p">)</span>
+            <span class="n">cost</span> <span class="o">=</span> <span class="n">weight</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">edgedata</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cost</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">vw_dist</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">+</span> <span class="n">cost</span>
             <span class="k">if</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">D</span> <span class="ow">and</span> <span class="p">(</span><span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span> <span class="ow">or</span> <span class="n">vw_dist</span> <span class="o">&lt;</span> <span class="n">seen</span><span class="p">[</span><span class="n">w</span><span class="p">]):</span>
                 <span class="n">seen</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="o">=</span> <span class="n">vw_dist</span>
                 <span class="n">heappush</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="p">(</span><span class="n">vw_dist</span><span class="p">,</span> <span class="nb">next</span><span class="p">(</span><span class="n">c</span><span class="p">),</span> <span class="n">v</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span>
@@ -1111,7 +1126,7 @@
 <span class="sd">    betweenness : dictionary</span>
 <span class="sd">        Dictionary mapping adjacent node tuples to betweenness centrality values.</span>
 
-<span class="sd">    weight : string or function</span>
+<span class="sd">    weight : None, string, or function</span>
 <span class="sd">        See `_weight_function` for details. Defaults to `None`.</span>
 
 <span class="sd">    Returns</span>
