@@ -69,7 +69,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="3.7.1rc0.dev0" />
-    <meta name="docbuild:last-update" content="Dec 22, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 28, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -2890,42 +2890,47 @@
 <span class="sd">        If no negative cycle is found.</span>
 <span class="sd">    """</span>
     <span class="n">weight</span> <span class="o">=</span> <span class="n">_weight_function</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
-    <span class="n">pred</span> <span class="o">=</span> <span class="p">{</span><span class="n">source</span><span class="p">:</span> <span class="p">[]}</span>
 
+    <span class="c1"># fill v and pred with the results of bellman_ford that finds a negative cycle</span>
+    <span class="n">pred</span> <span class="o">=</span> <span class="p">{</span><span class="n">source</span><span class="p">:</span> <span class="p">[]}</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">_inner_bellman_ford</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="p">[</span><span class="n">source</span><span class="p">],</span> <span class="n">weight</span><span class="p">,</span> <span class="n">pred</span><span class="o">=</span><span class="n">pred</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXError</span><span class="p">(</span><span class="s2">"No negative cycles detected."</span><span class="p">)</span>
 
-    <span class="c1"># negative cycle detected... find it</span>
-    <span class="n">neg_cycle</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">stack</span> <span class="o">=</span> <span class="p">[(</span><span class="n">v</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="n">v</span><span class="p">]))]</span>
-    <span class="n">seen</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">}</span>
-    <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
-        <span class="n">node</span><span class="p">,</span> <span class="n">preds</span> <span class="o">=</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">preds</span><span class="p">:</span>
-            <span class="c1"># found the cycle</span>
-            <span class="n">neg_cycle</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">node</span><span class="p">,</span> <span class="n">v</span><span class="p">])</span>
-            <span class="n">neg_cycle</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">neg_cycle</span><span class="p">))</span>
-            <span class="k">return</span> <span class="n">neg_cycle</span>
+    <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">G</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="ow">and</span> <span class="n">weight</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">G</span><span class="p">[</span><span class="n">v</span><span class="p">][</span><span class="n">v</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">]</span>
 
+    <span class="c1"># negative cycle detected... find it</span>
+    <span class="n">pairwise</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">pairwise</span>
+    <span class="n">node</span><span class="p">,</span> <span class="n">preds</span> <span class="o">=</span> <span class="n">v</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="n">v</span><span class="p">])</span>
+    <span class="n">neg_cycle</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="c1"># look for cycles. Note: node not in preds b/c loops found when v has loop.</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">preds</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">neg_cycle</span><span class="p">:</span>
+                <span class="c1"># found a repeated node in current neg_cycle. Find cycle (reversed)</span>
+                <span class="n">trim_cycle</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="n">node</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">neg_cycle</span><span class="p">):</span>
+                    <span class="n">trim_cycle</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">u</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+                        <span class="c1"># check for negative cycle (could also be zero weight)</span>
+                        <span class="n">c</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">weight</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">G</span><span class="p">[</span><span class="n">u</span><span class="p">][</span><span class="n">v</span><span class="p">])</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pairwise</span><span class="p">(</span><span class="n">trim_cycle</span><span class="p">))</span>
+                        <span class="k">if</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                            <span class="k">return</span> <span class="n">trim_cycle</span>
+        <span class="c1"># no negative cycles. Continue DFS</span>
         <span class="k">if</span> <span class="n">preds</span><span class="p">:</span>
             <span class="n">nbr</span> <span class="o">=</span> <span class="n">preds</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">nbr</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
-                <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">nbr</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="n">nbr</span><span class="p">])))</span>
-                <span class="n">neg_cycle</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">nbr</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">nbr</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">neg_cycle</span><span class="p">:</span>
+                <span class="n">neg_cycle</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">preds</span>
+                <span class="n">node</span><span class="p">,</span> <span class="n">preds</span> <span class="o">=</span> <span class="n">nbr</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="n">nbr</span><span class="p">])</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
             <span class="k">if</span> <span class="n">neg_cycle</span><span class="p">:</span>
-                <span class="n">neg_cycle</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+                <span class="n">node</span><span class="p">,</span> <span class="n">preds</span> <span class="o">=</span> <span class="n">neg_cycle</span><span class="o">.</span><span class="n">popitem</span><span class="p">()</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">G</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="ow">and</span> <span class="n">weight</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">G</span><span class="p">[</span><span class="n">v</span><span class="p">][</span><span class="n">v</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="k">return</span> <span class="p">[</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">]</span>
-                <span class="c1"># should not reach here</span>
-                <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXError</span><span class="p">(</span><span class="s2">"Negative cycle is detected but not found"</span><span class="p">)</span>
-    <span class="c1"># should not get here...</span>
-    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"negative cycle detected but not identified"</span>
-    <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXUnbounded</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
+                <span class="k">break</span>
+
+    <span class="c1"># should not get here... please report</span>
+    <span class="k">raise</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXUnbounded</span><span class="p">(</span><span class="s2">"negative cycle detected but not identified"</span><span class="p">)</span></div>
 
 
 
